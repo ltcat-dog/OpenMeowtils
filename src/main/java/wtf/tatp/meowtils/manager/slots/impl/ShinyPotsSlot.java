@@ -7,14 +7,12 @@ import wtf.tatp.meowtils.manager.slots.SlotProvider;
 import wtf.tatp.meowtils.module.render.ShinyPots;
 
 public class ShinyPotsSlot implements SlotProvider {
-    @Override
-    public boolean shouldRender(Slot slot) {
-        ShinyPots s = Module.get(ShinyPots.class);
-        return s.enabled && slot.getHasStack() && slot.getStack().getItem() instanceof ItemPotion;
-    }
+   public boolean shouldRender(Slot slot) {
+      ShinyPots s = (ShinyPots)Module.get(ShinyPots.class);
+      return s.enabled && slot.getHasStack() && slot.getStack().getItem() instanceof ItemPotion;
+   }
 
-    @Override
-    public int getColor(Slot slot) {
-        return slot.getStack().getItem().getColorFromItemStack(slot.getStack(), 0) | -872415232;
-    }
+   public int getColor(Slot slot) {
+      return slot.getStack().getItem().getColorFromItemStack(slot.getStack(), 0) | -872415232;
+   }
 }

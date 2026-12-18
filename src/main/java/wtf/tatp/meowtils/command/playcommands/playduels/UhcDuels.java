@@ -6,22 +6,12 @@ import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
 
 public class UhcDuels extends ClientCommand {
-    @Override
-    public String getName() {
-        return "uhc";
-    }
+   public String getName() {
+      return "uhc";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        Meowtils.sendCleanMessage("/play duels_uhc_duel");
-        Meowtils.addMessage(
-            EnumChatFormatting.GREEN
-                + "Sending you to a "
-                + EnumChatFormatting.DARK_AQUA.toString()
-                + EnumChatFormatting.ITALIC
-                + "uhc duels"
-                + EnumChatFormatting.GREEN
-                + " game."
-        );
-    }
+   public void process(String[] args) throws CommandException {
+      Meowtils.sendCleanMessage("/play duels_uhc_duel");
+      Meowtils.addMessage(EnumChatFormatting.GREEN + "Sending you to a " + EnumChatFormatting.DARK_AQUA.toString() + EnumChatFormatting.ITALIC + "uhc duels" + EnumChatFormatting.GREEN + " game.");
+   }
 }

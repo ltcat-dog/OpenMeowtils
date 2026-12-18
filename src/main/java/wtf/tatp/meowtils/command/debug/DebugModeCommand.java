@@ -10,29 +10,27 @@ import wtf.tatp.meowtils.manager.session.SessionManager;
 import wtf.tatp.meowtils.module.meowtils.GUI;
 
 public class DebugModeCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "meowdebug";
-    }
+   public String getName() {
+      return "meowdebug";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        GUI s = Module.get(GUI.class);
-        s.debugMode = !s.debugMode;
-        String toggleMessage = s.debugMode
-            ? EnumChatFormatting.GREEN.toString() + EnumChatFormatting.BOLD + "ON"
-            : EnumChatFormatting.RED.toString() + EnumChatFormatting.BOLD + "OFF";
-        if (s.debugMode) {
-            SessionManager.hypixel = true;
-            SessionManager.bedwarsGame = true;
-            SessionManager.skywarsGame = true;
-        } else {
-            SessionManager.hypixel = false;
-            SessionManager.bedwarsGame = false;
-            SessionManager.skywarsGame = false;
-        }
+   public void process(String[] args) throws CommandException {
+      GUI s = (GUI)Module.get(GUI.class);
+      s.debugMode = !s.debugMode;
+      String toggleMessage = s.debugMode ? EnumChatFormatting.GREEN.toString() + EnumChatFormatting.BOLD + "ON" : EnumChatFormatting.RED.toString() + EnumChatFormatting.BOLD + "OFF";
+      if (s.debugMode) {
+         SessionManager.hypixel = true;
+         SessionManager.bedwars = true;
+         SessionManager.bedwarsGame = true;
+         SessionManager.skywarsGame = true;
+      } else {
+         SessionManager.hypixel = false;
+         SessionManager.bedwars = false;
+         SessionManager.bedwarsGame = false;
+         SessionManager.skywarsGame = false;
+      }
 
-        ConfigManager.save();
-        Meowtils.addMessage("Debug Mode: " + toggleMessage);
-    }
+      ConfigManager.save();
+      Meowtils.addMessage("Debug Mode: " + toggleMessage);
+   }
 }

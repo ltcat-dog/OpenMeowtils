@@ -1,11 +1,7 @@
 package wtf.tatp.meowtils.gui.component.subcomponents;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
-import org.lwjgl.opengl.GL11;
-import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.gui.GuiUtil;
 import wtf.tatp.meowtils.gui.component.Component;
 import wtf.tatp.meowtils.gui.component.ModuleComponent;
@@ -13,104 +9,54 @@ import wtf.tatp.meowtils.gui.values.ToggleValue;
 import wtf.tatp.meowtils.manager.TextureManager;
 
 public class ToggleComponent extends Component {
-    private static final ResourceLocation BOOLEAN_DISABLED = TextureManager.get("textures/gui/boolean_disabled.png");
-    private static final ResourceLocation BOOLEAN_DISABLED_HOVER = TextureManager.get("textures/gui/boolean_disabled_hover.png");
-    private static final ResourceLocation BOOLEAN_ENABLED = TextureManager.get("textures/gui/boolean_enabled.png");
-    private static final ResourceLocation BOOLEAN_ENABLED_HOVER = TextureManager.get("textures/gui/boolean_enabled_hover.png");
-    private static final ResourceLocation BOOLEAN_ENABLED_BUTTON = TextureManager.get("textures/gui/boolean_enabled_button.png");
-    private static final ResourceLocation BOOLEAN_ENABLED_BUTTON_HOVER = TextureManager.get("textures/gui/boolean_enabled_button_hover.png");
-    private boolean hovered;
-    private final ToggleValue option;
-    private final ModuleComponent component;
-    private int offset;
-    private int x;
-    private int y;
+   private static final ResourceLocation BOOLEAN_DISABLED = TextureManager.get("textures/gui/boolean_disabled.png");
+   private static final ResourceLocation BOOLEAN_DISABLED_HOVER = TextureManager.get("textures/gui/boolean_disabled_hover.png");
+   private static final ResourceLocation BOOLEAN_ENABLED = TextureManager.get("textures/gui/boolean_enabled.png");
+   private static final ResourceLocation BOOLEAN_ENABLED_HOVER = TextureManager.get("textures/gui/boolean_enabled_hover.png");
+   private static final ResourceLocation BOOLEAN_ENABLED_BUTTON = TextureManager.get("textures/gui/boolean_enabled_button.png");
+   private static final ResourceLocation BOOLEAN_ENABLED_BUTTON_HOVER = TextureManager.get("textures/gui/boolean_enabled_button_hover.png");
+   private static final int BUTTON_X = 68;
+   private static final int BUTTON_SIZE = 12;
+   private boolean hovered;
+   private final ToggleValue toggleValue;
+   private final ModuleComponent moduleComponent;
+   private int offset;
 
-    public ToggleComponent(ToggleValue option, ModuleComponent moduleComponent, int offset) {
-        this.option = option;
-        this.component = moduleComponent;
-        this.x = moduleComponent.parent.getX() + moduleComponent.parent.getWidth();
-        this.y = moduleComponent.parent.getY() + moduleComponent.offset;
-        this.offset = offset;
-    }
+   public ToggleComponent(ToggleValue toggleValue, ModuleComponent moduleComponent, int offset) {
+      this.toggleValue = toggleValue;
+      this.moduleComponent = moduleComponent;
+      this.offset = offset;
+   }
 
-    @Override
-    public void render() {
-        Minecraft mc = Minecraft.getMinecraft();
-        int x = this.component.parent.getX() - 1;
-        int y = this.component.parent.getY() + 4 + this.offset;
-        int booleanX = this.component.parent.getX() + 68;
-        int booleanY = this.component.parent.getY() + 4 + this.offset;
-        float r = GuiUtil.getRed();
-        float g = GuiUtil.getGreen();
-        float b = GuiUtil.getBlue();
-        mc.getTextureManager().bindTexture(GuiUtil.getComponentBackground(this.component, this));
-        GlStateManager.enableAlpha();
-        GlStateManager.enableBlend();
-        Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0F, 0.0F, 90, 20, 90.0F, 20.0F);
-        if (this.hovered) {
-            mc.getTextureManager().bindTexture(BOOLEAN_DISABLED_HOVER);
-        } else {
-            mc.getTextureManager().bindTexture(BOOLEAN_DISABLED);
-        }
+   public void render() {
+      float switchX = (float)(this.moduleComponent.frame.getX() + 68);
+      float switchY = (float)GuiUtil.backgroundY(this.moduleComponent, this.offset);
+      GuiUtil.drawComponentBackground(this.moduleComponent, this, this.offset);
+      GuiUtil.drawTexture(this.hovered ? BOOLEAN_DISABLED_HOVER : BOOLEAN_DISABLED, switchX, switchY, 12.0F, 12.0F, false);
+      if (this.toggleValue.getState()) {
+         GlStateManager.color(GuiUtil.getRed(), GuiUtil.getGreen(), GuiUtil.getBlue(), 1.0F);
+         GuiUtil.drawTexture(this.hovered ? BOOLEAN_ENABLED_HOVER : BOOLEAN_ENABLED, switchX, switchY, 12.0F, 12.0F, true);
+         GuiUtil.resetColor();
+         GuiUtil.drawTexture(this.hovered ? BOOLEAN_ENABLED_BUTTON_HOVER : BOOLEAN_ENABLED_BUTTON, switchX, switchY, 12.0F, 12.0F, true);
+      }
 
-        Gui.drawScaledCustomSizeModalRect(booleanX, booleanY, 0.0F, 0.0F, 128, 128, 12, 12, 128.0F, 128.0F);
-        GlStateManager.disableAlpha();
-        GlStateManager.disableBlend();
-        if (this.option.getState()) {
-            if (this.hovered) {
-                mc.getTextureManager().bindTexture(BOOLEAN_ENABLED_HOVER);
-            } else {
-                mc.getTextureManager().bindTexture(BOOLEAN_ENABLED);
-            }
+      GuiUtil.drawComponentText(this.moduleComponent, this.offset, this.toggleValue.getName(), 5.0F);
+      GuiUtil.resetColor();
+   }
 
-            GlStateManager.enableAlpha();
-            GlStateManager.enableBlend();
-            GL11.glTexParameteri(3553, 10241, 9729);
-            GL11.glTexParameteri(3553, 10240, 9729);
-            GlStateManager.color(r, g, b);
-            Gui.drawScaledCustomSizeModalRect(booleanX, booleanY, 0.0F, 0.0F, 128, 128, 12, 12, 128.0F, 128.0F);
-            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            if (this.hovered) {
-                mc.getTextureManager().bindTexture(BOOLEAN_ENABLED_BUTTON_HOVER);
-            } else {
-                mc.getTextureManager().bindTexture(BOOLEAN_ENABLED_BUTTON);
-            }
+   public void setOff(int newOff) {
+      this.offset = newOff;
+   }
 
-            Gui.drawScaledCustomSizeModalRect(booleanX, booleanY, 0.0F, 0.0F, 128, 128, 12, 12, 128.0F, 128.0F);
-            GL11.glTexParameteri(3553, 10241, 9728);
-            GL11.glTexParameteri(3553, 10240, 9728);
-            GlStateManager.disableAlpha();
-            GlStateManager.disableBlend();
-        }
+   public void updateComponent(int mouseX, int mouseY) {
+      this.hovered = GuiUtil.isMouseOnComponent(this.moduleComponent, this.offset, mouseX, mouseY);
+   }
 
-        Meowtils.fontRenderer
-            .drawStringWithShadow(this.option.getName(), this.component.parent.getX() + 2, this.component.parent.getY() + 12 + this.offset, -1, 5.0F);
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-    }
+   public boolean mouseClicked(int mouseX, int mouseY, int button) {
+      if (GuiUtil.isMouseOnComponent(this.moduleComponent, this.offset, mouseX, mouseY) && button == 0 && this.moduleComponent.open) {
+         this.toggleValue.toggle();
+      }
 
-    @Override
-    public void setOff(int newOff) {
-        this.offset = newOff;
-    }
-
-    @Override
-    public void updateComponent(int mouseX, int mouseY) {
-        this.hovered = this.isMouseOnButton(mouseX, mouseY);
-        this.y = this.component.parent.getY() + this.offset;
-        this.x = this.component.parent.getX();
-    }
-
-    @Override
-    public boolean mouseClicked(int mouseX, int mouseY, int button) {
-        if (this.isMouseOnButton(mouseX + 2, mouseY - 3) && button == 0 && this.component.open) {
-            this.option.toggle();
-        }
-
-        return false;
-    }
-
-    public boolean isMouseOnButton(int x, int y) {
-        return x > this.x && x < this.x + 84 && y > this.y && y < this.y + 13;
-    }
+      return false;
+   }
 }

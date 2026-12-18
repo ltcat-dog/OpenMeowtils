@@ -8,27 +8,24 @@ import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.config.ConfigManager;
 import wtf.tatp.meowtils.gui.Module;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
-import wtf.tatp.meowtils.module.hypixel.Stats;
+import wtf.tatp.meowtils.module.meowtils.Settings;
 
 public class ApiKeyCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "meowapi";
-    }
+   public String getName() {
+      return "meowapi";
+   }
 
-    @Override
-    public List<String> getAliases() {
-        return Arrays.asList("meowapikey", "meowtilsapi");
-    }
+   public List<String> getAliases() {
+      return Arrays.asList("meowapikey", "meowtilsapi");
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        if (args.length == 0) {
-            Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /meowapi <key>");
-        } else {
-            Module.get(Stats.class).apiKey = String.join(" ", args);
-            ConfigManager.save();
-            Meowtils.addMessage("Set API key.");
-        }
-    }
+   public void process(String[] args) throws CommandException {
+      if (args.length == 0) {
+         Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /meowapi <key>");
+      } else {
+         ((Settings)Module.get(Settings.class)).hypixelApiKey = String.join(" ", args);
+         ConfigManager.save();
+         Meowtils.addMessage("Set Hypixel API key.");
+      }
+   }
 }

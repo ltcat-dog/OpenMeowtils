@@ -1,0 +1,110 @@
+plugins {
+    id 'java'
+}
+
+group = 'wtf.tatp.meowtils'
+version = project.property('mod_version')
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://libraries.minecraft.net/' }
+    maven { url = 'https://repo.spongepowered.org/maven/' }
+}
+
+dependencies {
+    implementation files(
+        'libs/mc-1.8.9-mcp.jar',
+        'libs/meowtils-shaded-libs.jar',
+        'libs/fabric-loader-api.jar',
+        'libs/fml-relauncher-api.jar'
+    )
+
+    implementation 'com.google.guava:guava:17.0'
+    implementation 'com.google.code.gson:gson:2.2.4'
+    implementation 'com.mojang:authlib:1.5.21'
+    implementation 'org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209'
+    implementation('net.minecraft:launchwrapper:1.12') { transitive = false }
+    implementation 'org.apache.logging.log4j:log4j-api:2.0-beta9'
+    implementation 'org.apache.commons:commons-lang3:3.3.2'
+    implementation 'commons-io:commons-io:2.4'
+    implementation 'io.netty:netty-all:4.0.23.Final'
+    implementation 'com.google.code.findbugs:jsr305:3.0.2'
+    implementation('org.spongepowered:mixin:0.7.11-SNAPSHOT') { transitive = false }
+    implementation 'com.paulscode:soundsystem:20120107'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(8)
+    options.compilerArgs += ['-proc:none', '-Xlint:-options']
+}
+
+def reobfToolClasses = layout.buildDirectory.dir('reobfToolClasses')
+def reobfClasses = layout.buildDirectory.dir('reobfClasses')
+
+tasks.register('compileReobfTool', JavaCompile) {
+    source = files('tools/McpToObfRemapper.java')
+    classpath = files('libs/meowtils-shaded-libs.jar')
+    destinationDirectory = reobfToolClasses
+    sourceCompatibility = '1.8'
+    targetCompatibility = '1.8'
+    options.encoding = 'UTF-8'
+}
+
+tasks.register('reobfClasses', JavaExec) {
+    dependsOn tasks.named('classes'), tasks.named('compileReobfTool')
+    classpath = files(reobfToolClasses, 'libs/meowtils-shaded-libs.jar')
+    mainClass = 'McpToObfRemapper'
+    args(
+        file('src/main/resources/meowtils/mappings/1.8.9-mcp-srg-obf.csv').absolutePath,
+        file('libs/mc-1.8.9-mcp.jar').absolutePath,
+        sourceSets.main.output.classesDirs.singleFile.absolutePath,
+        reobfClasses.get().asFile.absolutePath
+    )
+}
+
+tasks.named('jar') {
+    archiveClassifier.set('mcp')
+    manifest {
+        attributes(
+            'Manifest-Version': '1.0',
+            'ForceLoadAsMod': 'true',
+            'ModSide': 'CLIENT',
+            'FMLCorePlugin': 'wtf.tatp.meowtils.asm.api.loading.MeowtilsLoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'false',
+            'Main-Class': 'wtf.tatp.meowtils.core.InstallerFrame'
+        )
+    }
+}
+
+tasks.register('releaseJar', Jar) {
+    dependsOn tasks.named('reobfClasses'), tasks.named('processResources')
+    archiveBaseName.set('OpenMeowtils')
+    archiveVersion.set(project.version.toString())
+    archiveClassifier.set('')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from(reobfClasses)
+    from(sourceSets.main.output.resourcesDir)
+    from(zipTree('libs/meowtils-shaded-libs.jar'))
+
+    manifest {
+        attributes(
+            'Manifest-Version': '1.0',
+            'ForceLoadAsMod': 'true',
+            'ModSide': 'CLIENT',
+            'FMLCorePlugin': 'wtf.tatp.meowtils.asm.api.loading.MeowtilsLoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'false',
+            'Main-Class': 'wtf.tatp.meowtils.core.InstallerFrame'
+        )
+    }
+}
+
+tasks.named('build') {
+    dependsOn tasks.named('releaseJar')
+}

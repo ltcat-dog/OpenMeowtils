@@ -6,23 +6,20 @@ import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
 
 public class GuildInfoCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "gi";
-    }
+   public String getName() {
+      return "gi";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        if (args.length < 1) {
-            Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /gi <player>");
-        } else {
-            String playerName = args[0];
-            Meowtils.sendCleanMessage("/guild info " + playerName);
-        }
-    }
+   public void process(String[] args) throws CommandException {
+      if (args.length < 1) {
+         Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /gi <player>");
+      } else {
+         String playerName = args[0];
+         Meowtils.sendCleanMessage("/guild info " + playerName);
+      }
+   }
 
-    @Override
-    public boolean tabCompleteNames() {
-        return true;
-    }
+   public boolean tabCompleteNames() {
+      return true;
+   }
 }

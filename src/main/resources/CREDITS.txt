@@ -1,6 +1,10 @@
-Lunar agent - https://github.com/curxxed-mc/lunar-agent
+Meowtils - tatp
+Mod contributions - curxxed & Mega
+Website - wingull
+Mod agent - https://github.com/curxxed-mc/mod-agent
 Skin denicker - https://github.com/PugrillaDev/Raven-Scripts/blob/main/Denicker.java
-Latency alerts - Blowsy
 Raven health ESP - Blowsy
 Bedwars map heights - Marmottons
 Copy chat - Skytils
+Font - https://fonts.google.com/specimen/Roboto
+FontRenderer improvements & reference - https://github.com/Godwhitelight/FontRenderer

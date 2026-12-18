@@ -26,134 +26,145 @@ import wtf.tatp.meowtils.util.ColorUtil;
 import wtf.tatp.meowtils.util.DelayedTask;
 
 public class CooldownHUD extends Module {
-    @Config
-    public boolean enabled = false;
-    @Config
-    public int key = 0;
-    @Config
-    public int red = 255;
-    @Config
-    public int green = 255;
-    @Config
-    public int blue = 255;
-    @Config
-    public float scale = 0.65F;
-    @Config
-    public boolean hideAfterCooldown = false;
-    @Config
-    public int posX = 1;
-    @Config
-    public int posY = 1;
-    private static int cooldown = 0;
-    private static boolean ready = false;
-    private static boolean thrownPearl = false;
-    private static int tickCounter = 0;
-    private static String lastActionbar = "";
-    private static String itemName = "";
+   @Config
+   public boolean enabled = false;
+   @Config
+   public int key = 0;
+   @Config
+   public int red = 255;
+   @Config
+   public int green = 255;
+   @Config
+   public int blue = 255;
+   @Config
+   public float scale = 1.0F;
+   @Config
+   public boolean hideAfterCooldown = false;
+   @Config
+   public int posX = 1;
+   @Config
+   public int posY = 1;
+   private static int cooldown = 0;
+   private static boolean ready = false;
+   private static boolean thrownPearl = false;
+   private static int tickCounter = 0;
+   private static String lastActionbar = "";
+   private static String itemName = "";
 
-    public CooldownHUD() {
-        super("CooldownHUD", Module.Category.Skywars);
-        this.tag(Module.ModuleTag.LEGIT);
-        this.tooltip("Display item cooldowns on screen.");
-        ColorLink color = new ColorLink("red", "green", "blue", this);
-        this.addColor(new ColorValue("Text color", color));
-        this.addSaturation(new SaturationValue(color));
-        this.addBrightness(new BrightnessValue(color));
-        this.addSlider(new SliderValue("Scale", 0.5, 1.5, 0.05, null, "scale", this, float.class));
-        this.addToggle(new ToggleValue("Hide after cooldown", "hideAfterCooldown", this));
-    }
+   public CooldownHUD() {
+      super("CooldownHUD", Module.Category.Skywars);
+      this.tag(Module.ModuleTag.LEGIT);
+      this.tooltip("Display item cooldowns on screen.");
+      ColorLink color = new ColorLink("red", "green", "blue", this);
+      this.addColor(new ColorValue("Text color", color));
+      this.addSaturation(new SaturationValue(color));
+      this.addBrightness(new BrightnessValue(color));
+      this.addSlider(new SliderValue("Scale", 0.5D, 1.5D, 0.05D, (String)null, "scale", this, Float.TYPE));
+      this.addToggle(new ToggleValue("Hide after cooldown", "hideAfterCooldown", this));
+   }
 
-    @EventTarget
-    public void onRenderGameOverlay(RenderGameOverlayEvent event) {
-        if (this.mc.theWorld != null && this.mc.thePlayer != null) {
-            if (GuiUtil.inEditor() || Skywars.GAME.isActive()) {
-                int color = ColorUtil.rgb(this.red, this.green, this.blue);
-                if (GuiUtil.inEditor()) {
-                    Meowtils.drawString("Corrupt Pearl: " + EnumChatFormatting.GREEN + "Ready", this.posX, this.posY, this.scale, color);
-                } else {
-                    if (!itemName.isEmpty()) {
-                        String displayCooldown = ready
-                            ? EnumChatFormatting.GREEN + "Ready"
-                            : (thrownPearl ? EnumChatFormatting.RED + "Thrown" : EnumChatFormatting.RED.toString() + cooldown + "s");
-                        if (ready && this.hideAfterCooldown) {
-                            return;
-                        }
+   @EventTarget
+   public void onRenderGameOverlay(RenderGameOverlayEvent event) {
+      if (this.mc.theWorld != null && this.mc.thePlayer != null) {
+         if (GuiUtil.inEditor() || Skywars.GAME.isActive()) {
+            int color = ColorUtil.rgb(this.red, this.green, this.blue);
+            if (GuiUtil.inEditor()) {
+               Meowtils.drawString("Corrupt Pearl: " + EnumChatFormatting.GREEN + "Ready", this.posX, this.posY, this.scale, color);
+            } else {
+               if (!itemName.isEmpty()) {
+                  String displayCooldown = ready ? EnumChatFormatting.GREEN + "Ready" : (thrownPearl ? EnumChatFormatting.RED + "Thrown" : EnumChatFormatting.RED.toString() + cooldown + "s");
+                  if (ready && this.hideAfterCooldown) {
+                     return;
+                  }
 
-                        Meowtils.drawString(itemName + displayCooldown, this.posX, this.posY, this.scale, color);
-                    }
-                }
+                  Meowtils.drawString(itemName + displayCooldown, this.posX, this.posY, this.scale, color);
+               }
+
             }
-        }
-    }
+         }
+      }
+   }
 
-    @EventTarget
-    public void onChatReceived(ChatReceivedEvent event) {
-        String message = event.getComponent().getUnformattedText();
-        if (event.getType() == 2) {
-            lastActionbar = message;
-        } else if (event.getType() == 0 && message.equals("The game starts in 1 second!")) {
-            if (lastActionbar.contains("Enderman")) {
-                new DelayedTask(() -> this.startCooldown("Corrupt Pearl: ", 30), 20);
-            } else if (lastActionbar.contains("Enderchest")) {
-                new DelayedTask(() -> this.startCooldown("Enderchest: ", 60), 20);
-            } else if (lastActionbar.contains("End Lord")) {
-                new DelayedTask(() -> this.startCooldown("End Lord: ", 30), 20);
-            } else if (lastActionbar.contains("Cryomancer")) {
-                new DelayedTask(() -> this.startCooldown("Ice Bridge: ", 30), 20);
-            } else if (lastActionbar.contains("Chronobreaker")) {
-                new DelayedTask(() -> this.startCooldown("Echo: ", 8), 20);
+   @EventTarget
+   public void onChatReceived(ChatReceivedEvent event) {
+      String message = event.getComponent().getUnformattedText();
+      if (event.getType() == 2) {
+         lastActionbar = message;
+      } else if (event.getType() == 0 && message.equals("The game starts in 1 second!")) {
+         if (lastActionbar.contains("Enderman")) {
+            new DelayedTask(() -> {
+               this.startCooldown("Corrupt Pearl: ", 30);
+            }, 20);
+         } else if (lastActionbar.contains("Enderchest")) {
+            new DelayedTask(() -> {
+               this.startCooldown("Enderchest: ", 60);
+            }, 20);
+         } else if (lastActionbar.contains("End Lord")) {
+            new DelayedTask(() -> {
+               this.startCooldown("End Lord: ", 30);
+            }, 20);
+         } else if (lastActionbar.contains("Cryomancer")) {
+            new DelayedTask(() -> {
+               this.startCooldown("Ice Bridge: ", 30);
+            }, 20);
+         } else if (lastActionbar.contains("Chronobreaker")) {
+            new DelayedTask(() -> {
+               this.startCooldown("Echo: ", 8);
+            }, 20);
+         }
+      }
+
+   }
+
+   @EventTarget
+   public void onClientTick(ClientTickEvent event) {
+      if (this.mc.thePlayer != null && this.mc.theWorld != null && event.getPhase() == ClientTickEvent.Phase.POST) {
+         if (cooldown > 0) {
+            ++tickCounter;
+            if (tickCounter >= 20) {
+               --cooldown;
+               tickCounter = 0;
+               if (cooldown <= 0) {
+                  ready = true;
+               }
             }
-        }
-    }
+         }
 
-    @EventTarget
-    public void onClientTick(ClientTickEvent event) {
-        if (this.mc.thePlayer != null && this.mc.theWorld != null && event.getPhase() == ClientTickEvent.Phase.POST) {
-            if (cooldown > 0) {
-                tickCounter++;
-                if (tickCounter >= 20) {
-                    cooldown--;
-                    tickCounter = 0;
-                    if (cooldown <= 0) {
-                        ready = true;
-                    }
-                }
+         if (Mouse.isButtonDown(1)) {
+            ItemStack held = this.mc.thePlayer.getHeldItem();
+            if (held != null && held.getItem() == Items.ender_pearl && held.hasEffect() && itemName.equals("Corrupt Pearl: ")) {
+               if (ready) {
+                  thrownPearl = true;
+                  ready = false;
+               }
+            } else if (held != null && held.getItem() == Items.clock && itemName.equals("Echo: ") && ready) {
+               ready = false;
+               this.startCooldown("Echo: ", 40);
             }
+         }
 
-            if (Mouse.isButtonDown(1)) {
-                ItemStack held = this.mc.thePlayer.getHeldItem();
-                if (held != null && held.getItem() == Items.ender_pearl && held.hasEffect() && itemName.equals("Corrupt Pearl: ")) {
-                    if (ready) {
-                        thrownPearl = true;
-                        ready = false;
-                    }
-                } else if (held != null && held.getItem() == Items.clock && itemName.equals("Echo: ") && ready) {
-                    ready = false;
-                    this.startCooldown("Echo: ", 40);
-                }
-            }
-        }
-    }
+      }
+   }
 
-    private void startCooldown(String name, int seconds) {
-        itemName = name;
-        cooldown = seconds;
-        ready = false;
-        tickCounter = 0;
-    }
+   private void startCooldown(String name, int seconds) {
+      itemName = name;
+      cooldown = seconds;
+      ready = false;
+      tickCounter = 0;
+   }
 
-    @Override
-    public List<HudEntry> hudEditor() {
-        return Collections.singletonList(new HudEntry(null, this, "posX", "posY", () -> GuiUtil.getHudBounds("Corrupt Pearl: Ready ", 1, this.scale)));
-    }
+   public List<HudEntry> hudEditor() {
+      return Collections.singletonList(new HudEntry((String)null, this, "posX", "posY", () -> {
+         return GuiUtil.getHudBounds("Corrupt Pearl: Ready ", 1, this.scale);
+      }));
+   }
 
-    @Override
-    public void onReset() {
-        cooldown = 0;
-        ready = false;
-        thrownPearl = false;
-        tickCounter = 0;
-        itemName = "";
-        lastActionbar = "";
-    }
+   public void onReset() {
+      cooldown = 0;
+      ready = false;
+      thrownPearl = false;
+      tickCounter = 0;
+      itemName = "";
+      lastActionbar = "";
+   }
 }

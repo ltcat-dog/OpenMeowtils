@@ -10,39 +10,45 @@ import wtf.tatp.meowtils.extension.ExtensionManager;
 import wtf.tatp.meowtils.module.RegisterModule;
 
 public class ModuleManager {
-    private static final List<Module> MODULES = new ArrayList<>();
-    private static final Map<Class<? extends Module>, Module> BY_CLASS = new HashMap<>();
+   private static final List<Module> MODULES = new ArrayList();
+   private static final Map<Class<? extends Module>, Module> BY_CLASS = new HashMap();
+   private static final Comparator<Module> ORDER;
 
-    public static void register(Module... mods) {
-        for (Module module : mods) {
-            if (!BY_CLASS.containsKey(module.getClass())) {
-                MODULES.add(module);
-                BY_CLASS.put((Class<? extends Module>)module.getClass(), module);
-            }
-        }
+   public static void register(Module... mods) {
+      Module[] var1 = mods;
+      int var2 = mods.length;
 
-        MODULES.sort(Comparator.comparing(Module::getName, String.CASE_INSENSITIVE_ORDER));
-    }
+      for(int var3 = 0; var3 < var2; ++var3) {
+         Module module = var1[var3];
+         if (!BY_CLASS.containsKey(module.getClass())) {
+            MODULES.add(module);
+            BY_CLASS.put(module.getClass(), module);
+         }
+      }
 
-    public static void unregister(Module module) {
-        MODULES.remove(module);
-        BY_CLASS.remove(module.getClass());
-    }
+      MODULES.sort(ORDER);
+   }
 
-    public static List<Module> getModules() {
-        return MODULES;
-    }
+   public static void unregister(Module module) {
+      MODULES.remove(module);
+      BY_CLASS.remove(module.getClass());
+   }
 
-    public static <T extends Module> T get(Class<T> clazz) {
-        if (BY_CLASS.get(clazz) == null) {
-            throw new IllegalStateException("Module is not registered: " + clazz.getSimpleName());
-        } else {
-            return (T)BY_CLASS.get(clazz);
-        }
-    }
+   public static List<Module> getModules() {
+      return MODULES;
+   }
 
-    static {
-        RegisterModule.init();
-        ExtensionManager.load(Meowtils.EXTENSION_DIR);
-    }
+   public static <T extends Module> T get(Class<T> clazz) {
+      if (BY_CLASS.get(clazz) == null) {
+         throw new IllegalStateException("Module is not registered: " + clazz.getSimpleName());
+      } else {
+         return clazz.cast(BY_CLASS.get(clazz));
+      }
+   }
+
+   static {
+      ORDER = Comparator.comparingInt(Module::getSortingIndex).thenComparing(Module::getName, String.CASE_INSENSITIVE_ORDER);
+      RegisterModule.init();
+      ExtensionManager.load(Meowtils.EXTENSION_DIR);
+   }
 }

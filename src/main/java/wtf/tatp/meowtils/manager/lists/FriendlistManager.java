@@ -15,47 +15,96 @@ import java.util.Set;
 import wtf.tatp.meowtils.Meowtils;
 
 public class FriendlistManager {
-    private static final File FILE = Meowtils.MEOWTILS_FRIENDLIST;
-    private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
-    private static final Type TYPE = (new TypeToken<Set<String>>() {}).getType();
-    private static Set<String> friendlist = new HashSet<>();
+   private static final File FILE;
+   private static final Gson gson;
+   private static final Type TYPE;
+   private static Set<String> friendlist;
 
-    public static void add(String uuidOrName) {
-        friendlist.add(uuidOrName);
-        saveFriendlist();
-    }
+   public static void add(String uuidOrName) {
+      friendlist.add(uuidOrName);
+      saveFriendlist();
+   }
 
-    public static void remove(String uuidOrName) {
-        friendlist.remove(uuidOrName);
-        saveFriendlist();
-    }
+   public static void remove(String uuidOrName) {
+      friendlist.remove(uuidOrName);
+      saveFriendlist();
+   }
 
-    public static boolean isFriendlisted(String uuidOrName) {
-        return friendlist.contains(uuidOrName);
-    }
+   public static boolean isFriendlisted(String uuidOrName) {
+      return friendlist.contains(uuidOrName);
+   }
 
-    private static void loadFriendlist() {
-        if (FILE.exists()) {
-            try (Reader reader = new FileReader(FILE)) {
-                friendlist = (Set<String>)gson.fromJson(reader, TYPE);
-                if (friendlist == null) {
-                    friendlist = new HashSet<>();
-                }
-            } catch (Exception var13) {
-                var13.printStackTrace();
+   private static void loadFriendlist() {
+      if (FILE.exists()) {
+         try {
+            Reader reader = new FileReader(FILE);
+            Throwable var1 = null;
+
+            try {
+               friendlist = (Set)gson.fromJson(reader, TYPE);
+               if (friendlist == null) {
+                  friendlist = new HashSet();
+               }
+            } catch (Throwable var11) {
+               var1 = var11;
+               throw var11;
+            } finally {
+               if (reader != null) {
+                  if (var1 != null) {
+                     try {
+                        reader.close();
+                     } catch (Throwable var10) {
+                        var1.addSuppressed(var10);
+                     }
+                  } else {
+                     reader.close();
+                  }
+               }
+
             }
-        }
-    }
-
-    private static void saveFriendlist() {
-        try (Writer writer = new FileWriter(FILE)) {
-            gson.toJson(friendlist, writer);
-        } catch (IOException var13) {
+         } catch (Exception var13) {
             var13.printStackTrace();
-        }
-    }
+         }
 
-    static {
-        loadFriendlist();
-    }
+      }
+   }
+
+   private static void saveFriendlist() {
+      try {
+         Writer writer = new FileWriter(FILE);
+         Throwable var1 = null;
+
+         try {
+            gson.toJson(friendlist, writer);
+         } catch (Throwable var11) {
+            var1 = var11;
+            throw var11;
+         } finally {
+            if (writer != null) {
+               if (var1 != null) {
+                  try {
+                     writer.close();
+                  } catch (Throwable var10) {
+                     var1.addSuppressed(var10);
+                  }
+               } else {
+                  writer.close();
+               }
+            }
+
+         }
+      } catch (IOException var13) {
+         var13.printStackTrace();
+      }
+
+   }
+
+   static {
+      FILE = Meowtils.MEOWTILS_FRIENDLIST;
+      gson = (new GsonBuilder()).setPrettyPrinting().create();
+      TYPE = (new TypeToken<Set<String>>() {
+      }).getType();
+      friendlist = new HashSet();
+      loadFriendlist();
+   }
 }

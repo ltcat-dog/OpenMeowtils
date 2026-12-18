@@ -6,18 +6,16 @@ import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
 
 public class SwapLobbyCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "slb";
-    }
+   public String getName() {
+      return "slb";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        if (args.length < 1) {
-            Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /slb <Lobby number>");
-        } else {
-            String lobby = args[0];
-            Meowtils.sendCleanMessage("/swaplobby " + lobby);
-        }
-    }
+   public void process(String[] args) throws CommandException {
+      if (args.length < 1) {
+         Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /slb <Lobby number>");
+      } else {
+         String lobby = args[0];
+         Meowtils.sendCleanMessage("/swaplobby " + lobby);
+      }
+   }
 }

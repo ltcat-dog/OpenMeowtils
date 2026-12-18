@@ -8,19 +8,22 @@ import wtf.tatp.meowtils.manager.lists.FriendlistManager;
 import wtf.tatp.meowtils.module.meowtils.Icons;
 
 public class FriendlistIcon implements IconProvider {
-    private static final String ICON = EnumChatFormatting.GOLD + "✮ " + EnumChatFormatting.RESET;
+   private static final String ICON;
 
-    @Override
-    public String getPrefix(GameProfile profile, boolean tablist, boolean nametag) {
-        if (!Module.get(Icons.class).friendIcon) {
-            return "";
-        } else if (nametag && !Icons.displayInNametag()) {
-            return "";
-        } else if (tablist && !Icons.displayInTab()) {
-            return "";
-        } else {
-            boolean friendlisted = FriendlistManager.isFriendlisted(profile.getId().toString()) || FriendlistManager.isFriendlisted(profile.getName());
-            return friendlisted ? ICON : "";
-        }
-    }
+   public String getPrefix(GameProfile profile, boolean tablist, boolean nametag) {
+      if (!((Icons)Module.get(Icons.class)).friendIcon) {
+         return "";
+      } else if (nametag && !Icons.displayInNametag()) {
+         return "";
+      } else if (tablist && !Icons.displayInTab()) {
+         return "";
+      } else {
+         boolean friendlisted = FriendlistManager.isFriendlisted(profile.getId().toString()) || FriendlistManager.isFriendlisted(profile.getName());
+         return friendlisted ? ICON : "";
+      }
+   }
+
+   static {
+      ICON = EnumChatFormatting.GOLD + "✮ " + EnumChatFormatting.RESET;
+   }
 }

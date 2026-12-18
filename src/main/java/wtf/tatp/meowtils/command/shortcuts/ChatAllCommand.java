@@ -5,13 +5,11 @@ import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
 
 public class ChatAllCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "ca";
-    }
+   public String getName() {
+      return "ca";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        Meowtils.sendCleanMessage("/chat all");
-    }
+   public void process(String[] args) throws CommandException {
+      Meowtils.sendCleanMessage("/chat all");
+   }
 }

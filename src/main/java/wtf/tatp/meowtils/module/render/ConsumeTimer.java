@@ -23,118 +23,103 @@ import wtf.tatp.meowtils.gui.values.ToggleValue;
 import wtf.tatp.meowtils.util.ColorUtil;
 
 public class ConsumeTimer extends Module {
-    @Config
-    public boolean enabled = false;
-    @Config
-    public int key = 0;
-    @Config
-    public int red = 255;
-    @Config
-    public int green = 255;
-    @Config
-    public int blue = 255;
-    @Config
-    public float scale = 0.65F;
-    @Config
-    public String mode = "Seconds";
-    @Config
-    public boolean dynamicColor = false;
-    @Config
-    public int posX = 1;
-    @Config
-    public int posY = 1;
-    private static boolean usingItem = false;
-    private static int useTicksLeft = 0;
-    private static int lastUseDuration = 0;
-    private static int maxUseDuration = 32;
+   @Config
+   public boolean enabled = false;
+   @Config
+   public int key = 0;
+   @Config
+   public int red = 255;
+   @Config
+   public int green = 255;
+   @Config
+   public int blue = 255;
+   @Config
+   public float scale = 1.0F;
+   @Config
+   public String mode = "Seconds";
+   @Config
+   public boolean dynamicColor = false;
+   @Config
+   public int posX = 1;
+   @Config
+   public int posY = 1;
+   private static boolean usingItem = false;
+   private static int useTicksLeft = 0;
+   private static int lastUseDuration = 0;
+   private static int maxUseDuration = 32;
 
-    public ConsumeTimer() {
-        super("ConsumeTimer", Module.Category.Render);
-        this.tag(Module.ModuleTag.LEGIT);
-        this.tooltip("Displays a countdown of how much time left to consume an item.");
-        ColorLink color = new ColorLink("red", "green", "blue", this);
-        this.addColor(new ColorValue("Text color", color));
-        this.addSaturation(new SaturationValue(color));
-        this.addBrightness(new BrightnessValue(color));
-        this.addSlider(new SliderValue("Scale", 0.5, 1.5, 0.05, null, "scale", this, float.class));
-        this.addMode(new ModeValue("Mode", Arrays.asList("Ticks", "Seconds"), "mode", this));
-        this.addToggle(new ToggleValue("Dynamic color", "dynamicColor", this));
-    }
+   public ConsumeTimer() {
+      super("ConsumeTimer", Module.Category.Render);
+      this.tag(Module.ModuleTag.LEGIT);
+      this.tooltip("Displays a countdown of how much time left to consume an item.");
+      ColorLink color = new ColorLink("red", "green", "blue", this);
+      this.addColor(new ColorValue("Text color", color));
+      this.addSaturation(new SaturationValue(color));
+      this.addBrightness(new BrightnessValue(color));
+      this.addSlider(new SliderValue("Scale", 0.5D, 1.5D, 0.05D, (String)null, "scale", this, Float.TYPE));
+      this.addMode(new ModeValue("Mode", Arrays.asList("Ticks", "Seconds"), "mode", this));
+      this.addToggle(new ToggleValue("Dynamic color", "dynamicColor", this));
+   }
 
-    @EventTarget
-    public void onClientTick(ClientTickEvent event) {
-        if (this.mc.thePlayer != null && this.mc.theWorld != null && event.getPhase() == ClientTickEvent.Phase.POST) {
-            if (this.mc.thePlayer.isUsingItem()) {
-                int duration = this.mc.thePlayer.getItemInUseDuration();
-                ItemStack item = this.mc.thePlayer.getItemInUse();
-                if (item != null) {
-                    int maxDuration = item.getMaxItemUseDuration();
-                    if (maxDuration <= 32) {
-                        if (usingItem && duration >= lastUseDuration) {
-                            useTicksLeft = maxUseDuration - duration;
-                        } else {
-                            usingItem = true;
-                            maxUseDuration = maxDuration;
-                            useTicksLeft = maxDuration - duration;
-                        }
+   @EventTarget
+   public void onClientTick(ClientTickEvent event) {
+      if (this.mc.thePlayer != null && this.mc.theWorld != null && event.getPhase() == ClientTickEvent.Phase.POST) {
+         if (this.mc.thePlayer.isUsingItem()) {
+            int duration = this.mc.thePlayer.getItemInUseDuration();
+            ItemStack item = this.mc.thePlayer.getItemInUse();
+            if (item != null) {
+               int maxDuration = item.getMaxItemUseDuration();
+               if (maxDuration <= 32) {
+                  if (usingItem && duration >= lastUseDuration) {
+                     useTicksLeft = maxUseDuration - duration;
+                  } else {
+                     usingItem = true;
+                     maxUseDuration = maxDuration;
+                     useTicksLeft = maxDuration - duration;
+                  }
 
-                        lastUseDuration = duration;
-                    } else {
-                        usingItem = false;
-                        useTicksLeft = 0;
-                        lastUseDuration = 0;
-                    }
-                }
+                  lastUseDuration = duration;
+               } else {
+                  usingItem = false;
+                  useTicksLeft = 0;
+                  lastUseDuration = 0;
+               }
+            }
+         } else {
+            usingItem = false;
+            useTicksLeft = 0;
+            lastUseDuration = 0;
+         }
+
+      }
+   }
+
+   @EventTarget
+   public void onRenderGameOverlay(RenderGameOverlayEvent event) {
+      if (this.mc.theWorld != null && this.mc.thePlayer != null) {
+         int color = !this.dynamicColor ? ColorUtil.rgb(this.red, this.green, this.blue) : (useTicksLeft < 6 ? ColorUtil.getRGBFromFormatting(EnumChatFormatting.DARK_RED) : (useTicksLeft < 12 ? ColorUtil.getRGBFromFormatting(EnumChatFormatting.RED) : (useTicksLeft < 18 ? ColorUtil.getRGBFromFormatting(EnumChatFormatting.GOLD) : (useTicksLeft < 24 ? ColorUtil.getRGBFromFormatting(EnumChatFormatting.YELLOW) : ColorUtil.rgb(this.red, this.green, this.blue)))));
+         if (useTicksLeft > 0 && usingItem || GuiUtil.inEditor()) {
+            String text;
+            if (this.mode.equals("Ticks")) {
+               text = String.valueOf(useTicksLeft);
             } else {
-                usingItem = false;
-                useTicksLeft = 0;
-                lastUseDuration = 0;
+               if (!this.mode.equals("Seconds")) {
+                  return;
+               }
+
+               double secondsLeft = (double)useTicksLeft / 20.0D;
+               text = String.format("%.1f", secondsLeft).replace(",", ".");
             }
-        }
-    }
 
-    @EventTarget
-    public void onRenderGameOverlay(RenderGameOverlayEvent event) {
-        if (this.mc.theWorld != null && this.mc.thePlayer != null) {
-            int color = !this.dynamicColor
-                ? ColorUtil.rgb(this.red, this.green, this.blue)
-                : (
-                    useTicksLeft < 6
-                        ? ColorUtil.getRGBFromFormatting(EnumChatFormatting.DARK_RED)
-                        : (
-                            useTicksLeft < 12
-                                ? ColorUtil.getRGBFromFormatting(EnumChatFormatting.RED)
-                                : (
-                                    useTicksLeft < 18
-                                        ? ColorUtil.getRGBFromFormatting(EnumChatFormatting.GOLD)
-                                        : (
-                                            useTicksLeft < 24
-                                                ? ColorUtil.getRGBFromFormatting(EnumChatFormatting.YELLOW)
-                                                : ColorUtil.rgb(this.red, this.green, this.blue)
-                                        )
-                                )
-                        )
-                );
-            if (useTicksLeft > 0 && usingItem || GuiUtil.inEditor()) {
-                String text;
-                if (this.mode.equals("Ticks")) {
-                    text = String.valueOf(useTicksLeft);
-                } else {
-                    if (!this.mode.equals("Seconds")) {
-                        return;
-                    }
+            Meowtils.drawString(text, this.posX, this.posY, this.scale, color);
+         }
 
-                    double secondsLeft = useTicksLeft / 20.0;
-                    text = String.format("%.1f", secondsLeft).replace(",", ".");
-                }
+      }
+   }
 
-                Meowtils.drawString(text, this.posX, this.posY, this.scale, color);
-            }
-        }
-    }
-
-    @Override
-    public List<HudEntry> hudEditor() {
-        return Collections.singletonList(new HudEntry(null, this, "posX", "posY", () -> GuiUtil.getHudBounds("30", 1, this.scale)));
-    }
+   public List<HudEntry> hudEditor() {
+      return Collections.singletonList(new HudEntry((String)null, this, "posX", "posY", () -> {
+         return GuiUtil.getHudBounds("30", 1, this.scale);
+      }));
+   }
 }

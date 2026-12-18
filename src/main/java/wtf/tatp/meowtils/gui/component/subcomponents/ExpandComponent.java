@@ -1,186 +1,143 @@
 package wtf.tatp.meowtils.gui.component.subcomponents;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
-import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.gui.GuiUtil;
 import wtf.tatp.meowtils.gui.component.Component;
 import wtf.tatp.meowtils.gui.component.ModuleComponent;
-import wtf.tatp.meowtils.gui.values.BindValue;
-import wtf.tatp.meowtils.gui.values.BrightnessValue;
-import wtf.tatp.meowtils.gui.values.ButtonValue;
-import wtf.tatp.meowtils.gui.values.CheckValue;
-import wtf.tatp.meowtils.gui.values.ColorValue;
 import wtf.tatp.meowtils.gui.values.ExpandValue;
-import wtf.tatp.meowtils.gui.values.ModeValue;
-import wtf.tatp.meowtils.gui.values.OpacityValue;
-import wtf.tatp.meowtils.gui.values.SaturationValue;
-import wtf.tatp.meowtils.gui.values.SliderValue;
-import wtf.tatp.meowtils.gui.values.TextValue;
-import wtf.tatp.meowtils.gui.values.ToggleValue;
 import wtf.tatp.meowtils.manager.TextureManager;
 
 public class ExpandComponent extends Component {
-    private static final ResourceLocation EXPANDED = TextureManager.get("textures/gui/expandpart/expand_down.png");
-    private static final ResourceLocation NOT_EXPANDED = TextureManager.get("textures/gui/expandpart/expand_side.png");
-    private static final ResourceLocation EXPANDED_HOVER = TextureManager.get("textures/gui/expandpart/expand_down_hover.png");
-    private static final ResourceLocation NOT_EXPANDED_HOVER = TextureManager.get("textures/gui/expandpart/expand_side_hover.png");
-    private final List<Component> sub = new ArrayList<>();
-    private boolean hovered;
-    public final ExpandValue option;
-    private final ModuleComponent component;
-    private int offset;
-    private int x;
-    private int y;
+   private static final ResourceLocation EXPANDED = TextureManager.get("textures/gui/expandpart/expand_down.png");
+   private static final ResourceLocation NOT_EXPANDED = TextureManager.get("textures/gui/expandpart/expand_side.png");
+   private static final ResourceLocation EXPANDED_HOVER = TextureManager.get("textures/gui/expandpart/expand_down_hover.png");
+   private static final ResourceLocation NOT_EXPANDED_HOVER = TextureManager.get("textures/gui/expandpart/expand_side_hover.png");
+   private static final int ARROW_X = 74;
+   private static final int ARROW_Y = 8;
+   private static final int ARROW_SIZE = 5;
+   private final List<Component> components = new ArrayList();
+   private boolean hovered;
+   public final ExpandValue expandValue;
+   private final ModuleComponent moduleComponent;
+   private int offset;
 
-    public ExpandComponent(ExpandValue option, ModuleComponent moduleComponent, int offset) {
-        this.option = option;
-        this.component = moduleComponent;
-        this.x = moduleComponent.parent.getX() + moduleComponent.parent.getWidth();
-        this.y = moduleComponent.parent.getY() + moduleComponent.offset;
-        this.offset = offset;
-        this.buildSub(offset + 12);
-    }
+   public ExpandComponent(ExpandValue expandValue, ModuleComponent moduleComponent, int offset) {
+      this.expandValue = expandValue;
+      this.moduleComponent = moduleComponent;
+      this.offset = offset;
+      this.buildComponents(offset + 12);
+   }
 
-    @Override
-    public void render() {
-        Minecraft mc = Minecraft.getMinecraft();
-        int x = this.component.parent.getX() - 1;
-        int y = this.component.parent.getY() + 4 + this.offset;
-        int arrowX = this.component.parent.getX() + this.component.parent.getWidth() - 26;
-        int arrowY = this.component.parent.getY() + 8 + this.offset;
-        mc.getTextureManager().bindTexture(GuiUtil.getComponentBackground(this.component, this));
-        GlStateManager.enableAlpha();
-        GlStateManager.enableBlend();
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0F, 0.0F, 90, 20, 90.0F, 20.0F);
-        if (!this.option.getState()) {
-            if (this.hovered) {
-                mc.getTextureManager().bindTexture(NOT_EXPANDED_HOVER);
-            } else {
-                mc.getTextureManager().bindTexture(NOT_EXPANDED);
-            }
-        } else if (this.hovered) {
-            mc.getTextureManager().bindTexture(EXPANDED_HOVER);
-        } else {
-            mc.getTextureManager().bindTexture(EXPANDED);
-        }
+   public void render() {
+      ResourceLocation arrow = this.expandValue.getState() ? (this.hovered ? EXPANDED_HOVER : EXPANDED) : (this.hovered ? NOT_EXPANDED_HOVER : NOT_EXPANDED);
+      GuiUtil.drawComponentBackground(this.moduleComponent, this, this.offset);
+      GuiUtil.drawTexture(arrow, (float)(this.moduleComponent.frame.getX() + 74), (float)(this.moduleComponent.frame.getScrolledY() + this.offset + 8), 5.0F, 5.0F, false);
+      GuiUtil.drawComponentText(this.moduleComponent, this.offset, this.expandValue.getName(), 5.0F);
+      GuiUtil.resetColor();
+      if (this.expandValue.getState()) {
+         Iterator var2 = this.components.iterator();
 
-        Gui.drawModalRectWithCustomSizedTexture(arrowX, arrowY, 0.0F, 0.0F, 5, 5, 5.0F, 5.0F);
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.disableAlpha();
-        GlStateManager.disableBlend();
-        Meowtils.fontRenderer
-            .drawStringWithShadow(this.option.getName(), this.component.parent.getX() + 2, this.component.parent.getY() + 12 + this.offset, -1, 5.0F);
-        if (this.option.getState()) {
-            for (Component c : this.sub) {
-                c.render();
-            }
-        }
-    }
+         while(var2.hasNext()) {
+            Component c = (Component)var2.next();
+            c.render();
+         }
+      }
 
-    @Override
-    public int getHeight() {
-        return this.option.getState() && !this.sub.isEmpty() ? 12 + this.sub.size() * 12 : 12;
-    }
+   }
 
-    @Override
-    public void setOff(int newOff) {
-        this.offset = newOff;
-        int subY = newOff + 12;
+   public int getHeight() {
+      int total = 12;
+      Component c;
+      if (this.expandValue.getState()) {
+         for(Iterator var2 = this.components.iterator(); var2.hasNext(); total += c.getHeight()) {
+            c = (Component)var2.next();
+         }
+      }
 
-        for (Component c : this.sub) {
-            c.setOff(subY);
-            subY += 12;
-        }
-    }
+      return total;
+   }
 
-    @Override
-    public void updateComponent(int mouseX, int mouseY) {
-        this.hovered = this.isMouseOnButton(mouseX, mouseY);
-        this.y = this.component.parent.getY() + this.offset;
-        this.x = this.component.parent.getX();
-        if (this.option.getState()) {
-            for (Component c : this.sub) {
-                c.updateComponent(mouseX, mouseY);
-            }
-        }
-    }
+   public void setOff(int newOff) {
+      this.offset = newOff;
+      int componentY = newOff + 12;
 
-    @Override
-    public boolean mouseClicked(int mouseX, int mouseY, int button) {
-        if (this.isMouseOnButton(mouseX + 2, mouseY - 3) && button == 0 && this.component.open) {
-            this.option.toggle();
-            this.component.parent.refresh();
-        }
+      Component c;
+      for(Iterator var3 = this.components.iterator(); var3.hasNext(); componentY += c.getHeight()) {
+         c = (Component)var3.next();
+         c.setOff(componentY);
+      }
 
-        if (this.option.getState()) {
-            for (Component c : this.sub) {
-                c.mouseClicked(mouseX, mouseY, button);
-            }
-        }
+   }
 
-        return false;
-    }
+   public void updateComponent(int mouseX, int mouseY) {
+      this.hovered = GuiUtil.isMouseOnComponent(this.moduleComponent, this.offset, mouseX, mouseY);
+      if (this.expandValue.getState()) {
+         Iterator var3 = this.components.iterator();
 
-    @Override
-    public void keyTyped(char typedChar, int key) {
-        if (this.option.getState()) {
-            for (Component c : this.sub) {
-                c.keyTyped(typedChar, key);
-            }
-        }
-    }
+         while(var3.hasNext()) {
+            Component c = (Component)var3.next();
+            c.updateComponent(mouseX, mouseY);
+         }
+      }
 
-    public boolean isMouseOnButton(int x, int y) {
-        return x > this.x && x < this.x + 84 && y > this.y && y < this.y + 13;
-    }
+   }
 
-    public boolean isLastSub(Component expand) {
-        return this.sub.indexOf(expand) == this.sub.size() - 1;
-    }
+   public boolean mouseClicked(int mouseX, int mouseY, int button) {
+      if (GuiUtil.isMouseOnComponent(this.moduleComponent, this.offset, mouseX, mouseY) && button == 0 && this.moduleComponent.open) {
+         this.expandValue.toggle();
+         this.moduleComponent.frame.refresh();
+      }
 
-    public List<Component> getSub() {
-        return this.sub;
-    }
+      if (this.expandValue.getState()) {
+         Iterator var4 = this.components.iterator();
 
-    private void buildSub(int y) {
-        for (Object v : this.option.getSubValues()) {
-            Component c = null;
-            if (v instanceof ColorValue) {
-                c = ((ColorValue)v).createComponent(this.component, y);
-            } else if (v instanceof SaturationValue) {
-                c = ((SaturationValue)v).createComponent(this.component, y);
-            } else if (v instanceof BrightnessValue) {
-                c = ((BrightnessValue)v).createComponent(this.component, y);
-            } else if (v instanceof OpacityValue) {
-                c = ((OpacityValue)v).createComponent(this.component, y);
-            } else if (v instanceof ToggleValue) {
-                c = ((ToggleValue)v).createComponent(this.component, y);
-            } else if (v instanceof SliderValue) {
-                c = ((SliderValue)v).createComponent(this.component, y);
-            } else if (v instanceof ModeValue) {
-                c = ((ModeValue)v).createComponent(this.component, y);
-            } else if (v instanceof TextValue) {
-                c = ((TextValue)v).createComponent(this.component, y);
-            } else if (v instanceof CheckValue) {
-                c = ((CheckValue)v).createComponent(this.component, y);
-            } else if (v instanceof ButtonValue) {
-                c = ((ButtonValue)v).createComponent(this.component, y);
-            } else if (v instanceof BindValue) {
-                c = ((BindValue)v).createComponent(this.component, y);
-            }
+         while(var4.hasNext()) {
+            Component c = (Component)var4.next();
+            c.mouseClicked(mouseX, mouseY, button);
+         }
+      }
 
+      return false;
+   }
+
+   public void keyTyped(char typedChar, int key) {
+      if (this.expandValue.getState()) {
+         Iterator var3 = this.components.iterator();
+
+         while(var3.hasNext()) {
+            Component c = (Component)var3.next();
+            c.keyTyped(typedChar, key);
+         }
+      }
+
+   }
+
+   public boolean isLastComponent(Component expand) {
+      return this.components.indexOf(expand) == this.components.size() - 1;
+   }
+
+   public List<Component> getComponents() {
+      return this.components;
+   }
+
+   private void buildComponents(int y) {
+      Iterator var2 = this.expandValue.getSubValues().iterator();
+
+      while(var2.hasNext()) {
+         Object v = var2.next();
+         if (!(v instanceof ExpandValue)) {
+            Component c = GuiUtil.createComponent(v, this.moduleComponent, y);
             if (c != null) {
-                c.nested = true;
-                c.expandParent = this;
-                this.sub.add(c);
-                y += 12;
+               c.nested = true;
+               c.expandParent = this;
+               this.components.add(c);
+               y += 12;
             }
-        }
-    }
+         }
+      }
+
+   }
 }

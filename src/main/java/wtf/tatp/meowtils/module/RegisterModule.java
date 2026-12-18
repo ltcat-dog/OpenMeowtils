@@ -37,9 +37,9 @@ import wtf.tatp.meowtils.module.hypixel.PartyNotifier;
 import wtf.tatp.meowtils.module.hypixel.Requeue;
 import wtf.tatp.meowtils.module.hypixel.SessionStats;
 import wtf.tatp.meowtils.module.hypixel.Stats;
+import wtf.tatp.meowtils.module.meowtils.Config;
 import wtf.tatp.meowtils.module.meowtils.GUI;
 import wtf.tatp.meowtils.module.meowtils.Icons;
-import wtf.tatp.meowtils.module.meowtils.Notifications;
 import wtf.tatp.meowtils.module.meowtils.Settings;
 import wtf.tatp.meowtils.module.meowtils.Teams;
 import wtf.tatp.meowtils.module.render.Animations;
@@ -52,6 +52,7 @@ import wtf.tatp.meowtils.module.render.ConsumeTimer;
 import wtf.tatp.meowtils.module.render.DamageTags;
 import wtf.tatp.meowtils.module.render.HealthDisplay;
 import wtf.tatp.meowtils.module.render.HealthESP;
+import wtf.tatp.meowtils.module.render.HitBoxes;
 import wtf.tatp.meowtils.module.render.Indicators;
 import wtf.tatp.meowtils.module.render.InstantHurt;
 import wtf.tatp.meowtils.module.render.ItemESP;
@@ -60,6 +61,7 @@ import wtf.tatp.meowtils.module.render.PingHUD;
 import wtf.tatp.meowtils.module.render.PotionHUD;
 import wtf.tatp.meowtils.module.render.ShinyPots;
 import wtf.tatp.meowtils.module.render.TimeChanger;
+import wtf.tatp.meowtils.module.render.Trajectories;
 import wtf.tatp.meowtils.module.skywars.CooldownHUD;
 import wtf.tatp.meowtils.module.skywars.EquipAlerts;
 import wtf.tatp.meowtils.module.skywars.ItemHighlight;
@@ -72,6 +74,7 @@ import wtf.tatp.meowtils.module.utility.ActionSounds;
 import wtf.tatp.meowtils.module.utility.AntiObfuscate;
 import wtf.tatp.meowtils.module.utility.AutoText;
 import wtf.tatp.meowtils.module.utility.ChatFilter;
+import wtf.tatp.meowtils.module.utility.FlagDetector;
 import wtf.tatp.meowtils.module.utility.Freelook;
 import wtf.tatp.meowtils.module.utility.HotbarLock;
 import wtf.tatp.meowtils.module.utility.LatencyAlerts;
@@ -79,90 +82,11 @@ import wtf.tatp.meowtils.module.utility.NoParticles;
 import wtf.tatp.meowtils.module.utility.NoTitles;
 import wtf.tatp.meowtils.module.utility.NullMove;
 import wtf.tatp.meowtils.module.utility.Sprint;
+import wtf.tatp.meowtils.module.utility.Tweaks;
 import wtf.tatp.meowtils.module.utility.ViewClip;
 
 public class RegisterModule {
-    public static void init() {
-        ModuleManager.register(
-            new GUI(),
-            new AntiCheat(),
-            new AntiObfuscate(),
-            new ArmorAlerts(),
-            new AutoChannel(),
-            new AutoSafelist(),
-            new AutoTip(),
-            new AutoWho(),
-            new BreakProgress(),
-            new Cape(),
-            new ConsumeTimer(),
-            new Denicker(),
-            new HealthDisplay(),
-            new ItemAlerts(),
-            new ItemHighlight(),
-            new LatencyAlerts(),
-            new Notifications(),
-            new NoTitles(),
-            new NullMove(),
-            new ConsumeAlerts(),
-            new ResourceTracker(),
-            new ShinyPots(),
-            new Sprint(),
-            new Stats(),
-            new StrengthESP(),
-            new UpgradeAlerts(),
-            new ViewClip(),
-            new SkywarsAlerts(),
-            new MiningAlerts(),
-            new CooldownHUD(),
-            new AutoText(),
-            new AutoChest(),
-            new NoArmorDye(),
-            new EquipAlerts(),
-            new ChestESP(),
-            new Settings(),
-            new PotionHUD(),
-            new HotbarLock(),
-            new PearlDetector(),
-            new AutoSwap(),
-            new BlockCount(),
-            new BedTracker(),
-            new InstantHurt(),
-            new DelayRemover(),
-            new AutoStairs(),
-            new AntiInvis(),
-            new TrapNotifier(),
-            new ActionSounds(),
-            new Teams(),
-            new PartyNotifier(),
-            new Icons(),
-            new SniperWarning(),
-            new Animations(),
-            new AntiMisplace(),
-            new AutoGG(),
-            new Requeue(),
-            new ItemESP(),
-            new Indicators(),
-            new AccountHider(),
-            new SessionStats(),
-            new EventTimers(),
-            new TimeChanger(),
-            new BedESP(),
-            new HeightOverlay(),
-            new ShopHelper(),
-            new NoParticles(),
-            new UpgradeHUD(),
-            new DamageTags(),
-            new ItemScale(),
-            new MurdererFinder(),
-            new Freelook(),
-            new HealthESP(),
-            new PartyDetector(),
-            new NickBot(),
-            new PingHUD(),
-            new GhostHand(),
-            new ChatFilter(),
-            new AutoBlacklist(),
-            new PickupAlerts()
-        );
-    }
+   public static void init() {
+      ModuleManager.register(new GUI(), new AntiCheat(), new AntiObfuscate(), new ArmorAlerts(), new AutoChannel(), new AutoSafelist(), new AutoTip(), new AutoWho(), new BreakProgress(), new Cape(), new ConsumeTimer(), new Denicker(), new HealthDisplay(), new ItemAlerts(), new ItemHighlight(), new LatencyAlerts(), new NoTitles(), new NullMove(), new ConsumeAlerts(), new ResourceTracker(), new ShinyPots(), new Sprint(), new Stats(), new StrengthESP(), new UpgradeAlerts(), new ViewClip(), new SkywarsAlerts(), new MiningAlerts(), new CooldownHUD(), new AutoText(), new AutoChest(), new NoArmorDye(), new EquipAlerts(), new ChestESP(), new Settings(), new PotionHUD(), new HotbarLock(), new PearlDetector(), new AutoSwap(), new BlockCount(), new BedTracker(), new InstantHurt(), new DelayRemover(), new AutoStairs(), new AntiInvis(), new TrapNotifier(), new ActionSounds(), new Teams(), new PartyNotifier(), new Icons(), new SniperWarning(), new Animations(), new AutoGG(), new Requeue(), new ItemESP(), new Indicators(), new AccountHider(), new SessionStats(), new EventTimers(), new TimeChanger(), new BedESP(), new HeightOverlay(), new ShopHelper(), new NoParticles(), new UpgradeHUD(), new DamageTags(), new ItemScale(), new MurdererFinder(), new Freelook(), new PartyDetector(), new NickBot(), new PingHUD(), new GhostHand(), new ChatFilter(), new AutoBlacklist(), new PickupAlerts(), new Trajectories(), new FlagDetector(), new Config(), new Tweaks(), new HealthESP(), new AntiMisplace(), new HitBoxes());
+   }
 }

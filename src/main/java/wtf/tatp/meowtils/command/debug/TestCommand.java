@@ -5,18 +5,15 @@ import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
 
 public class TestCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "meowtest";
-    }
+   public String getName() {
+      return "meowtest";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        Meowtils.addMessage("Ran test command.");
-    }
+   public void process(String[] args) throws CommandException {
+      Meowtils.addMessage("Ran test command.");
+   }
 
-    @Override
-    public boolean tabCompleteNames() {
-        return true;
-    }
+   public boolean tabCompleteNames() {
+      return true;
+   }
 }

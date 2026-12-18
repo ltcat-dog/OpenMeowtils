@@ -5,13 +5,11 @@ import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
 
 public class RejoinCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "rj";
-    }
+   public String getName() {
+      return "rj";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        Meowtils.sendCleanMessage("/rejoin");
-    }
+   public void process(String[] args) throws CommandException {
+      Meowtils.sendCleanMessage("/rejoin");
+   }
 }

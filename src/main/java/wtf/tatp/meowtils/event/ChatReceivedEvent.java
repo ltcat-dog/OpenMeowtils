@@ -4,22 +4,22 @@ import net.minecraft.util.IChatComponent;
 import wtf.tatp.meowtils.event.api.Event;
 
 public class ChatReceivedEvent extends Event {
-    public static final byte CHAT = 0;
-    public static final byte SYSTEM = 1;
-    public static final byte ACTION_BAR = 2;
-    private final IChatComponent component;
-    private final byte type;
+   public static final byte CHAT = 0;
+   public static final byte SYSTEM = 1;
+   public static final byte ACTION_BAR = 2;
+   private final IChatComponent component;
+   private final byte type;
 
-    public ChatReceivedEvent(IChatComponent component, byte type) {
-        this.component = component;
-        this.type = type;
-    }
+   public ChatReceivedEvent(IChatComponent component, byte type) {
+      this.component = component;
+      this.type = type;
+   }
 
-    public IChatComponent getComponent() {
-        return this.component;
-    }
+   public IChatComponent getComponent() {
+      return this.component;
+   }
 
-    public byte getType() {
-        return this.type;
-    }
+   public byte getType() {
+      return this.type;
+   }
 }

@@ -37,232 +37,249 @@ import wtf.tatp.meowtils.util.Render;
 import wtf.tatp.meowtils.util.Util;
 
 public class ResourceTracker extends Module {
-    @Config
-    public boolean enabled = false;
-    @Config
-    public int key = 0;
-    @Config
-    public boolean stackMessages = true;
-    @Config
-    public String soundMode = "Important";
-    @Config
-    public boolean hideDefault = true;
-    @Config
-    public boolean iron = true;
-    @Config
-    public boolean gold = true;
-    @Config
-    public boolean diamond = true;
-    @Config
-    public boolean emerald = true;
-    @Config
-    public boolean enderchest = true;
-    @Config
-    public String mode = "Both";
-    @Config
-    public float scale = 0.65F;
-    @Config
-    public int posX = 1;
-    @Config
-    public int posY = 1;
-    private static final Item[] TRACKED_ITEMS = new Item[]{Items.iron_ingot, Items.gold_ingot, Items.diamond, Items.emerald};
-    private static final Map<Item, Integer> INVENTORY_RESOURCES = new HashMap<>();
-    private static final Map<Item, Integer> CHEST_RESOURCES = new HashMap<>();
-    private static final Map<Item, Integer> CURRENT_RESOURCES = new HashMap<>();
+   @Config
+   public boolean enabled = false;
+   @Config
+   public int key = 0;
+   @Config
+   public boolean stackMessages = true;
+   @Config
+   public String soundMode = "Important";
+   @Config
+   public boolean hideDefault = true;
+   @Config
+   public boolean iron = true;
+   @Config
+   public boolean gold = true;
+   @Config
+   public boolean diamond = true;
+   @Config
+   public boolean emerald = true;
+   @Config
+   public boolean enderchest = true;
+   @Config
+   public String mode = "Both";
+   @Config
+   public float scale = 1.0F;
+   @Config
+   public int posX = 1;
+   @Config
+   public int posY = 1;
+   private static final Item[] TRACKED_ITEMS;
+   private static final Map<Item, Integer> INVENTORY_RESOURCES;
+   private static final Map<Item, Integer> CHEST_RESOURCES;
+   private static final Map<Item, Integer> CURRENT_RESOURCES;
 
-    public ResourceTracker() {
-        super("ResourceTracker", Module.Category.Bedwars);
-        this.tag(Module.ModuleTag.LEGIT);
-        this.tooltip("Tracks resources in your inventory.");
-        this.addMode(new ModeValue("Display", Arrays.asList("Both", "HUD", "Chat"), "mode", this));
-        this.addMode(new ModeValue("Ping sound", Arrays.asList("All", "Important", "None"), "soundMode", this));
-        this.addSlider(new SliderValue("Scale", 0.5, 1.5, 0.05, null, "scale", this, float.class));
-        this.addToggle(new ToggleValue("Stack messages", "stackMessages", this));
-        this.addToggle(new ToggleValue("Hide default message", "hideDefault", this));
-        this.addCheck(new CheckValue("Include §5Enderchest", "enderchest", this));
-        this.addCheck(new CheckValue("Track §7Iron Ingots", "iron", this));
-        this.addCheck(new CheckValue("Track §6Gold Ingots", "gold", this));
-        this.addCheck(new CheckValue("Track §bDiamonds", "diamond", this));
-        this.addCheck(new CheckValue("Track §2Emeralds", "emerald", this));
-    }
+   public ResourceTracker() {
+      super("ResourceTracker", Module.Category.Bedwars);
+      this.tag(Module.ModuleTag.LEGIT);
+      this.tooltip("Tracks resources in your inventory.");
+      this.addMode(new ModeValue("Display", Arrays.asList("Both", "HUD", "Chat"), "mode", this));
+      this.addMode(new ModeValue("Ping sound", Arrays.asList("All", "Important", "None"), "soundMode", this));
+      this.addSlider(new SliderValue("Scale", 0.5D, 1.5D, 0.05D, (String)null, "scale", this, Float.TYPE));
+      this.addToggle(new ToggleValue("Stack messages", "stackMessages", this));
+      this.addToggle(new ToggleValue("Hide default message", "hideDefault", this));
+      this.addToggle(new ToggleValue("Include enderchest", "enderchest", this));
+      this.addCheck(new CheckValue("Track §7Iron Ingots", "iron", this));
+      this.addCheck(new CheckValue("Track §6Gold Ingots", "gold", this));
+      this.addCheck(new CheckValue("Track §bDiamonds", "diamond", this));
+      this.addCheck(new CheckValue("Track §2Emeralds", "emerald", this));
+   }
 
-    @EventTarget
-    public void onRenderGameOverlay(RenderGameOverlayEvent event) {
-        if (this.mc.thePlayer != null && this.mc.theWorld != null) {
-            if (this.mc.currentScreen == null || GuiUtil.inEditor()) {
-                if (!Bedwars.GAME.isNotActive() || !Duels.BEDWARS.isNotActive() || GuiUtil.inEditor()) {
-                    if (!Bedwars.PRE_GAME.isActive() || GuiUtil.inEditor()) {
-                        if (!this.mode.equals("Chat")) {
-                            int x = this.posX;
-                            int y = this.posY;
+   @EventTarget
+   public void onRenderGameOverlay(RenderGameOverlayEvent event) {
+      if (this.mc.thePlayer != null && this.mc.theWorld != null) {
+         if (this.mc.currentScreen == null || GuiUtil.inEditor()) {
+            if (!Bedwars.GAME.isNotActive() || !Duels.BEDWARS.isNotActive() || GuiUtil.inEditor()) {
+               if (!Bedwars.PRE_GAME.isActive() || GuiUtil.inEditor()) {
+                  if (!this.mode.equals("Chat")) {
+                     int x = this.posX;
+                     int y = this.posY;
+                     Item[] var4 = TRACKED_ITEMS;
+                     int var5 = var4.length;
 
-                            for (Item item : TRACKED_ITEMS) {
-                                if (this.shouldTrack(item)) {
-                                    int inventoryCount = INVENTORY_RESOURCES.getOrDefault(item, 0);
-                                    int chestCount = CHEST_RESOURCES.getOrDefault(item, 0);
-                                    Render.renderItemIcon(new ItemStack(item), x, y, this.scale);
-                                    String text = String.valueOf(inventoryCount);
-                                    if (this.enderchest) {
-                                        text = text + EnumChatFormatting.DARK_GRAY + " + " + this.getItemColor(item) + chestCount;
-                                    }
+                     for(int var6 = 0; var6 < var5; ++var6) {
+                        Item item = var4[var6];
+                        if (this.shouldTrack(item)) {
+                           int inventoryCount = (Integer)INVENTORY_RESOURCES.getOrDefault(item, 0);
+                           int chestCount = (Integer)CHEST_RESOURCES.getOrDefault(item, 0);
+                           Render.drawItemIcon(new ItemStack(item), (float)x, (float)y, this.scale);
+                           String text = String.valueOf(inventoryCount);
+                           if (this.enderchest) {
+                              text = text + EnumChatFormatting.DARK_GRAY + " + " + this.getItemColor(item) + chestCount;
+                           }
 
-                                    Meowtils.drawString(
-                                        this.getItemColor(item) + text, (int)(x + 22.0F * this.scale), (int)(y + 4.0F * this.scale), this.scale, -1
-                                    );
-                                    y += (int)(Meowtils.offsetString(this.scale) + 6.0F * this.scale);
-                                }
-                            }
+                           Meowtils.drawString(this.getItemColor(item) + text, (int)((float)x + 22.0F * this.scale), (int)((float)y + 4.0F * this.scale), this.scale, -1);
+                           y += (int)((float)Meowtils.offsetString(this.scale) + 6.0F * this.scale);
                         }
-                    }
-                }
+                     }
+
+                  }
+               }
             }
-        }
-    }
+         }
+      }
+   }
 
-    @EventTarget
-    public void onClientTick(ClientTickEvent event) {
-        if (this.mc.thePlayer != null && this.mc.theWorld != null && event.getPhase() == ClientTickEvent.Phase.POST) {
-            if (!Bedwars.GAME.isNotActive() || !Duels.BEDWARS.isNotActive()) {
-                if (!Bedwars.PRE_GAME.isActive()) {
-                    CURRENT_RESOURCES.clear();
+   @EventTarget
+   public void onClientTick(ClientTickEvent event) {
+      if (this.mc.thePlayer != null && this.mc.theWorld != null && event.getPhase() == ClientTickEvent.Phase.POST) {
+         if (!Bedwars.GAME.isNotActive() || !Duels.BEDWARS.isNotActive()) {
+            if (!Bedwars.PRE_GAME.isActive()) {
+               CURRENT_RESOURCES.clear();
+               ItemStack[] var2 = this.mc.thePlayer.inventory.mainInventory;
+               int var3 = var2.length;
 
-                    for (ItemStack stack : this.mc.thePlayer.inventory.mainInventory) {
-                        if (stack != null && this.shouldTrack(stack.getItem())) {
-                            CURRENT_RESOURCES.put(stack.getItem(), CURRENT_RESOURCES.getOrDefault(stack.getItem(), 0) + stack.stackSize);
-                        }
-                    }
+               for(int var4 = 0; var4 < var3; ++var4) {
+                  ItemStack stack = var2[var4];
+                  if (stack != null && this.shouldTrack(stack.getItem())) {
+                     CURRENT_RESOURCES.put(stack.getItem(), (Integer)CURRENT_RESOURCES.getOrDefault(stack.getItem(), 0) + stack.stackSize);
+                  }
+               }
 
-                    this.checkResourceChange();
-                    INVENTORY_RESOURCES.clear();
-                    INVENTORY_RESOURCES.putAll(CURRENT_RESOURCES);
-                    this.checkEnderChest();
-                }
+               this.checkResourceChange();
+               INVENTORY_RESOURCES.clear();
+               INVENTORY_RESOURCES.putAll(CURRENT_RESOURCES);
+               this.checkEnderChest();
             }
-        }
-    }
+         }
+      }
+   }
 
-    @EventTarget(
-        priority = EventPriority.LOWEST
-    )
-    public void onChatReceived(ChatReceivedEvent event) {
-        if (event.getType() == 0) {
-            String msg = event.getComponent().getUnformattedText();
-            if (!Bedwars.GAME.isNotActive() && !Bedwars.PRE_GAME.isActive()) {
-                if (this.hideDefault) {
-                    if (msg.startsWith("+") && (msg.contains("Iron") || msg.contains("Gold") || msg.contains("Emerald") || msg.contains("Diamond"))) {
-                        event.setCancelled(true);
-                    }
-                }
+   @EventTarget(
+      priority = EventPriority.LOWEST
+   )
+   public void onChatReceived(ChatReceivedEvent event) {
+      if (event.getType() == 0) {
+         String msg = event.getComponent().getUnformattedText();
+         if (!Bedwars.GAME.isNotActive() && !Bedwars.PRE_GAME.isActive()) {
+            if (this.hideDefault) {
+               if (msg.startsWith("+") && (msg.contains("Iron") || msg.contains("Gold") || msg.contains("Emerald") || msg.contains("Diamond"))) {
+                  event.setCancelled(true);
+               }
+
             }
-        }
-    }
+         }
+      }
+   }
 
-    private void checkResourceChange() {
-        for (Item item : TRACKED_ITEMS) {
-            if (this.shouldTrack(item)) {
-                int newCount = CURRENT_RESOURCES.getOrDefault(item, 0);
-                int oldCount = INVENTORY_RESOURCES.getOrDefault(item, 0);
-                if (!this.mode.equals("HUD") && newCount != oldCount) {
-                    String itemName = this.getItemName(item);
-                    boolean gained = newCount > oldCount;
-                    String prefix = gained ? EnumChatFormatting.GREEN + "[+] " : EnumChatFormatting.RED + "[-] ";
-                    if (this.stackMessages) {
-                        sendStackedMessage(
-                            Prefix.getPrefix() + prefix + itemName + " " + EnumChatFormatting.DARK_GRAY + "(" + newCount + ")", this.setChatId(item)
-                        );
-                    } else {
-                        Meowtils.addMessage(prefix + itemName + " " + EnumChatFormatting.DARK_GRAY + "(" + newCount + ")");
-                    }
+   private void checkResourceChange() {
+      Item[] var1 = TRACKED_ITEMS;
+      int var2 = var1.length;
 
-                    if (this.soundMode.equals("All") || this.soundMode.equals("Important") && (itemName.contains("Diamond") || itemName.contains("Emerald"))) {
-                        if (gained) {
-                            Util.playSound(Util.Sound.LEVEL, 100);
-                        } else {
-                            Util.playSound(Util.Sound.ERROR, 100);
-                        }
-                    }
-                }
+      for(int var3 = 0; var3 < var2; ++var3) {
+         Item item = var1[var3];
+         if (this.shouldTrack(item)) {
+            int newCount = (Integer)CURRENT_RESOURCES.getOrDefault(item, 0);
+            int oldCount = (Integer)INVENTORY_RESOURCES.getOrDefault(item, 0);
+            if (!this.mode.equals("HUD") && newCount != oldCount) {
+               String itemName = this.getItemName(item);
+               boolean gained = newCount > oldCount;
+               String prefix = gained ? EnumChatFormatting.GREEN + "[+] " : EnumChatFormatting.RED + "[-] ";
+               if (this.stackMessages) {
+                  sendStackedMessage(Prefix.getPrefix() + prefix + itemName + " " + EnumChatFormatting.DARK_GRAY + "(" + newCount + ")", this.setChatId(item));
+               } else {
+                  Meowtils.addMessage(prefix + itemName + " " + EnumChatFormatting.DARK_GRAY + "(" + newCount + ")");
+               }
+
+               if (this.soundMode.equals("All") || this.soundMode.equals("Important") && (itemName.contains("Diamond") || itemName.contains("Emerald"))) {
+                  if (gained) {
+                     Util.playSound(Util.Sound.LEVEL, 100);
+                  } else {
+                     Util.playSound(Util.Sound.ERROR, 100);
+                  }
+               }
             }
-        }
-    }
+         }
+      }
 
-    private void checkEnderChest() {
-        Container container = this.mc.thePlayer.openContainer;
-        if (container instanceof ContainerChest) {
-            IInventory lowerChest = ((ContainerChest)container).getLowerChestInventory();
-            String localizedEnderChest = I18n.format("container.enderchest", new Object[0]);
-            if (lowerChest.getDisplayName().getUnformattedText().equals(localizedEnderChest)) {
-                Map<Item, Integer> tempChestMap = new HashMap<>();
+   }
 
-                for (int i = 0; i < lowerChest.getSizeInventory(); i++) {
-                    ItemStack stack = lowerChest.getStackInSlot(i);
-                    if (stack != null && this.shouldTrack(stack.getItem())) {
-                        tempChestMap.put(stack.getItem(), tempChestMap.getOrDefault(stack.getItem(), 0) + stack.stackSize);
-                    }
-                }
+   private void checkEnderChest() {
+      Container container = this.mc.thePlayer.openContainer;
+      if (container instanceof ContainerChest) {
+         IInventory lowerChest = ((ContainerChest)container).getLowerChestInventory();
+         String localizedEnderChest = I18n.format("container.enderchest");
+         if (lowerChest.getDisplayName().getUnformattedText().equals(localizedEnderChest)) {
+            Map<Item, Integer> tempChestMap = new HashMap();
 
-                CHEST_RESOURCES.clear();
-                CHEST_RESOURCES.putAll(tempChestMap);
+            for(int i = 0; i < lowerChest.getSizeInventory(); ++i) {
+               ItemStack stack = lowerChest.getStackInSlot(i);
+               if (stack != null && this.shouldTrack(stack.getItem())) {
+                  tempChestMap.put(stack.getItem(), (Integer)tempChestMap.getOrDefault(stack.getItem(), 0) + stack.stackSize);
+               }
             }
-        }
-    }
 
-    private String getItemName(Item item) {
-        if (item == Items.iron_ingot) {
-            return EnumChatFormatting.WHITE + "Iron";
-        } else if (item == Items.gold_ingot) {
-            return EnumChatFormatting.GOLD + "Gold";
-        } else if (item == Items.diamond) {
-            return EnumChatFormatting.AQUA + "Diamond";
-        } else {
-            return item == Items.emerald ? EnumChatFormatting.DARK_GREEN + "Emerald" : "Unknown Item";
-        }
-    }
+            CHEST_RESOURCES.clear();
+            CHEST_RESOURCES.putAll(tempChestMap);
+         }
+      }
 
-    private EnumChatFormatting getItemColor(Item item) {
-        if (item == Items.iron_ingot) {
-            return EnumChatFormatting.WHITE;
-        } else if (item == Items.gold_ingot) {
-            return EnumChatFormatting.GOLD;
-        } else if (item == Items.diamond) {
-            return EnumChatFormatting.AQUA;
-        } else {
-            return item == Items.emerald ? EnumChatFormatting.DARK_GREEN : EnumChatFormatting.WHITE;
-        }
-    }
+   }
 
-    private boolean shouldTrack(Item item) {
-        if (item == Items.iron_ingot) {
-            return this.iron;
-        } else if (item == Items.gold_ingot) {
-            return this.gold;
-        } else if (item == Items.diamond) {
-            return this.diamond;
-        } else {
-            return item == Items.emerald ? this.emerald : false;
-        }
-    }
+   private String getItemName(Item item) {
+      if (item == Items.iron_ingot) {
+         return EnumChatFormatting.WHITE + "Iron";
+      } else if (item == Items.gold_ingot) {
+         return EnumChatFormatting.GOLD + "Gold";
+      } else if (item == Items.diamond) {
+         return EnumChatFormatting.AQUA + "Diamond";
+      } else {
+         return item == Items.emerald ? EnumChatFormatting.DARK_GREEN + "Emerald" : "Unknown Item";
+      }
+   }
 
-    private static void sendStackedMessage(String text, int id) {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer != null) {
-            IChatComponent component = new ChatComponentText(text);
-            mc.ingameGUI.getChatGUI().printChatMessageWithOptionalDeletion(component, id);
-        }
-    }
+   private EnumChatFormatting getItemColor(Item item) {
+      if (item == Items.iron_ingot) {
+         return EnumChatFormatting.WHITE;
+      } else if (item == Items.gold_ingot) {
+         return EnumChatFormatting.GOLD;
+      } else if (item == Items.diamond) {
+         return EnumChatFormatting.AQUA;
+      } else {
+         return item == Items.emerald ? EnumChatFormatting.DARK_GREEN : EnumChatFormatting.WHITE;
+      }
+   }
 
-    private int setChatId(Item item) {
-        return 5000 + Item.getIdFromItem(item);
-    }
+   private boolean shouldTrack(Item item) {
+      if (item == Items.iron_ingot) {
+         return this.iron;
+      } else if (item == Items.gold_ingot) {
+         return this.gold;
+      } else if (item == Items.diamond) {
+         return this.diamond;
+      } else {
+         return item == Items.emerald ? this.emerald : false;
+      }
+   }
 
-    @Override
-    public List<HudEntry> hudEditor() {
-        return Collections.singletonList(new HudEntry(null, this, "posX", "posY", () -> GuiUtil.getHudBounds("XXX + 99 + 99", 6, this.scale)));
-    }
+   private static void sendStackedMessage(String text, int id) {
+      Minecraft mc = Minecraft.getMinecraft();
+      if (mc.thePlayer != null) {
+         IChatComponent component = new ChatComponentText(text);
+         mc.ingameGUI.getChatGUI().printChatMessageWithOptionalDeletion(component, id);
+      }
+   }
 
-    @Override
-    public void onReset() {
-        INVENTORY_RESOURCES.clear();
-        CHEST_RESOURCES.clear();
-    }
+   private int setChatId(Item item) {
+      return 5000 + Item.getIdFromItem(item);
+   }
+
+   public List<HudEntry> hudEditor() {
+      return Collections.singletonList(new HudEntry((String)null, this, "posX", "posY", () -> {
+         return GuiUtil.getHudBounds("XXX + 99 + 99", 6, this.scale);
+      }));
+   }
+
+   public void onReset() {
+      INVENTORY_RESOURCES.clear();
+      CHEST_RESOURCES.clear();
+   }
+
+   static {
+      TRACKED_ITEMS = new Item[]{Items.iron_ingot, Items.gold_ingot, Items.diamond, Items.emerald};
+      INVENTORY_RESOURCES = new HashMap();
+      CHEST_RESOURCES = new HashMap();
+      CURRENT_RESOURCES = new HashMap();
+   }
 }

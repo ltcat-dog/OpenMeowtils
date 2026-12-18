@@ -3,29 +3,51 @@ package wtf.tatp.meowtils.manager.session;
 import java.util.function.BooleanSupplier;
 
 public enum Bedwars {
-    ALL(() -> SessionManager.bedwars),
-    LOBBY(() -> SessionManager.bedwarsLobby),
-    PRACTICE(() -> SessionManager.bedwarsPractice),
-    PRE_GAME(() -> SessionManager.bedwarsGamePre),
-    GAME(() -> SessionManager.bedwarsGame),
-    SOLOS(() -> SessionManager.bedwarsGameSolos),
-    DOUBLES(() -> SessionManager.bedwarsGameDoubles),
-    THREES(() -> SessionManager.bedwarsGameThrees),
-    FOURS(() -> SessionManager.bedwarsGameFours),
-    ONE_BLOCK(() -> SessionManager.bedwarsGameOneBlock),
-    FOUR_FOUR(() -> SessionManager.bedwarsGameFourFour);
+   ALL(() -> {
+      return SessionManager.bedwars;
+   }),
+   LOBBY(() -> {
+      return SessionManager.bedwarsLobby;
+   }),
+   PRACTICE(() -> {
+      return SessionManager.bedwarsPractice;
+   }),
+   PRE_GAME(() -> {
+      return SessionManager.bedwarsGamePre;
+   }),
+   GAME(() -> {
+      return SessionManager.bedwarsGame;
+   }),
+   SOLOS(() -> {
+      return SessionManager.bedwarsGameSolos;
+   }),
+   DOUBLES(() -> {
+      return SessionManager.bedwarsGameDoubles;
+   }),
+   THREES(() -> {
+      return SessionManager.bedwarsGameThrees;
+   }),
+   FOURS(() -> {
+      return SessionManager.bedwarsGameFours;
+   }),
+   ONE_BLOCK(() -> {
+      return SessionManager.bedwarsGameOneBlock;
+   }),
+   FOUR_FOUR(() -> {
+      return SessionManager.bedwarsGameFourFour;
+   });
 
-    private final BooleanSupplier supplier;
+   private final BooleanSupplier supplier;
 
-    private Bedwars(BooleanSupplier supplier) {
-        this.supplier = supplier;
-    }
+   private Bedwars(BooleanSupplier supplier) {
+      this.supplier = supplier;
+   }
 
-    public boolean isActive() {
-        return this.supplier.getAsBoolean();
-    }
+   public boolean isActive() {
+      return this.supplier.getAsBoolean();
+   }
 
-    public boolean isNotActive() {
-        return !this.isActive();
-    }
+   public boolean isNotActive() {
+      return !this.isActive();
+   }
 }

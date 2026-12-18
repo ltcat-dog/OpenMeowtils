@@ -5,13 +5,11 @@ import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
 
 public class StatusOnlineCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "online";
-    }
+   public String getName() {
+      return "online";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        Meowtils.sendCleanMessage("/status online");
-    }
+   public void process(String[] args) throws CommandException {
+      Meowtils.sendCleanMessage("/status online");
+   }
 }

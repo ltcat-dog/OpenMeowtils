@@ -3,24 +3,18 @@ package wtf.tatp.meowtils.event;
 import wtf.tatp.meowtils.event.api.Event;
 
 public class RenderTickEvent extends Event {
-    private final RenderTickEvent.Phase phase;
-    private final float partialTicks;
+   private final RenderTickEvent.Phase phase;
 
-    public RenderTickEvent(RenderTickEvent.Phase phase, float partialTicks) {
-        this.phase = phase;
-        this.partialTicks = partialTicks;
-    }
+   public RenderTickEvent(RenderTickEvent.Phase phase) {
+      this.phase = phase;
+   }
 
-    public RenderTickEvent.Phase getPhase() {
-        return this.phase;
-    }
+   public RenderTickEvent.Phase getPhase() {
+      return this.phase;
+   }
 
-    public float getPartialTicks() {
-        return this.partialTicks;
-    }
-
-    public static enum Phase {
-        PRE,
-        POST;
-    }
+   public static enum Phase {
+      PRE,
+      POST;
+   }
 }

@@ -11,55 +11,35 @@ import wtf.tatp.meowtils.util.MojangNameToUUID;
 import wtf.tatp.meowtils.util.NameUtil;
 
 public class UnSafelistCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "unsafelist";
-    }
+   public String getName() {
+      return "unsafelist";
+   }
 
-    @Override
-    public List<String> getAliases() {
-        return Arrays.asList("usl", "slr", "safelistremove", "unsl");
-    }
+   public List<String> getAliases() {
+      return Arrays.asList("usl", "slr", "safelistremove", "unsl");
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        if (args.length < 1) {
-            Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /unsafelist <player>");
-        } else {
-            String playerName = args[0];
-            MojangNameToUUID.lookup(
-                playerName,
-                uuid -> {
-                    if (SafelistManager.isSafelisted(uuid)) {
-                        SafelistManager.remove(uuid);
-                        Meowtils.addMessage(
-                            EnumChatFormatting.YELLOW
-                                + "Removed "
-                                + EnumChatFormatting.RESET
-                                + NameUtil.getTabDisplayName(playerName)
-                                + EnumChatFormatting.YELLOW
-                                + " from the safelist."
-                        );
-                    } else if (SafelistManager.isSafelisted(playerName)) {
-                        SafelistManager.remove(playerName);
-                        Meowtils.addMessage(
-                            EnumChatFormatting.YELLOW
-                                + "Removed "
-                                + EnumChatFormatting.RESET
-                                + NameUtil.getTabDisplayName(playerName)
-                                + EnumChatFormatting.YELLOW
-                                + " from the safelist."
-                        );
-                    } else {
-                        Meowtils.addMessage(NameUtil.getTabDisplayName(playerName) + EnumChatFormatting.RED + " is not in the safelist.");
-                    }
-                }
-            );
-        }
-    }
+   public void process(String[] args) throws CommandException {
+      if (args.length < 1) {
+         Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /unsafelist <player>");
+      } else {
+         String playerName = args[0];
+         MojangNameToUUID.lookup(playerName, (uuid) -> {
+            if (SafelistManager.isSafelisted(uuid)) {
+               SafelistManager.remove(uuid);
+               Meowtils.addMessage(EnumChatFormatting.YELLOW + "Removed " + EnumChatFormatting.RESET + NameUtil.getTabDisplayName(playerName) + EnumChatFormatting.YELLOW + " from the safelist.");
+            } else if (SafelistManager.isSafelisted(playerName)) {
+               SafelistManager.remove(playerName);
+               Meowtils.addMessage(EnumChatFormatting.YELLOW + "Removed " + EnumChatFormatting.RESET + NameUtil.getTabDisplayName(playerName) + EnumChatFormatting.YELLOW + " from the safelist.");
+            } else {
+               Meowtils.addMessage(NameUtil.getTabDisplayName(playerName) + EnumChatFormatting.RED + " is not in the safelist.");
+            }
 
-    @Override
-    public boolean tabCompleteNames() {
-        return true;
-    }
+         });
+      }
+   }
+
+   public boolean tabCompleteNames() {
+      return true;
+   }
 }

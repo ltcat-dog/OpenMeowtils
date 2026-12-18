@@ -8,28 +8,14 @@ import wtf.tatp.meowtils.handler.command.ClientCommand;
 import wtf.tatp.meowtils.util.DelayedTask;
 
 public class GuiCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "meowtilsgui";
-    }
+   public String getName() {
+      return "meowtilsgui";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        Minecraft mc = Minecraft.getMinecraft();
-        new DelayedTask(
-            () -> {
-                mc.displayGuiScreen(Meowtils.getClickGUI());
-                Meowtils.addMessage(
-                    "Opened GUI! "
-                        + EnumChatFormatting.GREEN
-                        + "Make sure to bind GUI by middle clicking the \""
-                        + EnumChatFormatting.YELLOW
-                        + "GUI"
-                        + EnumChatFormatting.GREEN
-                        + "\" module."
-                );
-            },
-            5
-        );
-    }
+   public void process(String[] args) throws CommandException {
+      new DelayedTask(() -> {
+         Minecraft.getMinecraft().displayGuiScreen(Meowtils.getClickGUI());
+         Meowtils.addMessage("Opened GUI! " + EnumChatFormatting.GREEN + "Make sure to bind GUI by middle clicking the \"" + EnumChatFormatting.YELLOW + "GUI" + EnumChatFormatting.GREEN + "\" module.");
+      }, 5);
+   }
 }

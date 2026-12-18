@@ -3,6 +3,7 @@ package wtf.tatp.meowtils.gui;
 import java.awt.Color;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -12,7 +13,6 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
 import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.gui.component.Component;
 import wtf.tatp.meowtils.gui.component.Frame;
@@ -23,358 +23,456 @@ import wtf.tatp.meowtils.gui.component.subcomponents.TextComponent;
 import wtf.tatp.meowtils.gui.hudeditor.HudEditor;
 import wtf.tatp.meowtils.manager.TextureManager;
 import wtf.tatp.meowtils.module.meowtils.GUI;
+import wtf.tatp.meowtils.reflect.reflections.ReflectEntityRenderer;
 import wtf.tatp.meowtils.util.ColorUtil;
 
 public class ClickGUI extends GuiScreen {
-    private static final String VERSION_TAG = "Meowtils 2.0.1";
-    private static final ResourceLocation HUD_BUTTON = TextureManager.get("textures/gui/hud_button.png");
-    private static final ResourceLocation BLUR_SHADER = new ResourceLocation("minecraft", "shaders/post/blur.json");
-    private static final int TOOLTIP_COLOR = new Color(14, 14, 14).getRGB();
-    private static final float VERSION_TAG_SCALE = 0.65F;
-    private final List<String> tooltipLines = new ArrayList<>();
-    private final List<ModeComponent> expandedModes = new ArrayList<>();
-    public ArrayList<Frame> frames;
-    private Object lastHoveredModule = null;
-    private long hoverStartTime = 0L;
-    private boolean blurActive = false;
+   private static final String VERSION_TAG;
+   private static final ResourceLocation HUD_BUTTON;
+   private static final ResourceLocation BLUR_SHADER;
+   private static final int TOOLTIP_COLOR;
+   private static final float VERSION_TAG_SCALE = 0.65F;
+   private static final int HUD_BUTTON_X = 6;
+   private static final int HUD_TEXT_X = 19;
+   private static final int HUD_TEXT_Y = 10;
+   private static final float HUD_TEXT_SCALE = 7.0F;
+   private static final int HUD_HIT_WIDTH = 73;
+   private static final int HUD_HIT_HEIGHT = 14;
+   private final List<String> tooltipLines = new ArrayList();
+   private final List<ModeComponent> expandedModes = new ArrayList();
+   public ArrayList<Frame> frames = new ArrayList();
+   private Object lastHoveredModule = null;
+   private long hoverStartTime = 0L;
+   private boolean blurActive = false;
+   private final Minecraft mc = Minecraft.getMinecraft();
 
-    public ClickGUI() {
-        this.frames = new ArrayList<>();
+   public ClickGUI() {
+      Module.Category[] var1 = Module.Category.values();
+      int var2 = var1.length;
 
-        Module.Category[] values;
-        for (Module.Category category : values = Module.Category.values()) {
-            Frame frame = new Frame(category);
-            this.frames.add(frame);
-        }
-    }
+      for(int var3 = 0; var3 < var2; ++var3) {
+         Module.Category category = var1[var3];
+         this.frames.add(new Frame(category));
+      }
 
-    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        Minecraft mc = Minecraft.getMinecraft();
-        GUI gui = Module.get(GUI.class);
-        ScaledResolution sr = new ScaledResolution(mc);
-        float scale = GuiUtil.getScale();
-        int scaledMouseX = (int)(mouseX / scale);
-        int scaledMouseY = (int)(mouseY / scale);
-        int versionTagWidth = mc.fontRendererObj.getStringWidth("Meowtils 2.0.1");
-        int versionTagHeight = mc.fontRendererObj.FONT_HEIGHT;
-        float versionTagX = sr.getScaledWidth() - versionTagWidth * 0.65F - 2.0F;
-        float versionTagY = sr.getScaledHeight() - versionTagHeight * 0.65F - 2.0F;
-        Meowtils.fontRenderer.drawStringWithShadow("Meowtils 2.0.1", versionTagX - 4.0F, versionTagY + 4.0F, ColorUtil.rgb(gui.red, gui.green, gui.blue), 7.0F);
-        int screenHeightButton = sr.getScaledHeight();
-        mc.getTextureManager().bindTexture(HUD_BUTTON);
-        GlStateManager.enableBlend();
-        GlStateManager.enableAlpha();
-        Gui.drawModalRectWithCustomSizedTexture(6, screenHeightButton - 20, 0.0F, 0.0F, 90, 20, 90.0F, 20.0F);
-        GlStateManager.disableBlend();
-        GlStateManager.disableAlpha();
-        Meowtils.fontRenderer.drawStringWithShadow("HUD Editor", 25.0F, screenHeightButton - 10, -1, 7.0F);
-        GlStateManager.pushMatrix();
-        GlStateManager.scale(scale, scale, 1.0F);
-        ModuleComponent hovered = null;
-        this.expandedModes.clear();
+   }
 
-        for (Frame frame : this.frames) {
-            frame.updateScroll();
-            frame.renderFrame();
-            frame.updatePosition(scaledMouseX, scaledMouseY);
+   public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+      Minecraft mc = Minecraft.getMinecraft();
+      GUI gui = (GUI)Module.get(GUI.class);
+      ScaledResolution sr = new ScaledResolution(mc);
+      float scale = GuiUtil.getScale();
+      int scaledMouseX = (int)((float)mouseX / scale);
+      int scaledMouseY = (int)((float)mouseY / scale);
+      int versionTagWidth = mc.fontRendererObj.getStringWidth(VERSION_TAG);
+      int versionTagHeight = mc.fontRendererObj.FONT_HEIGHT;
+      float versionTagX = (float)sr.getScaledWidth() - (float)versionTagWidth * 0.65F - 2.0F;
+      float versionTagY = (float)sr.getScaledHeight() - (float)versionTagHeight * 0.65F - 2.0F;
+      GuiUtil.drawStringWithShadow(VERSION_TAG, versionTagX - 4.0F, versionTagY + 4.0F, ColorUtil.rgb(gui.red, gui.green, gui.blue), 7.0F);
+      GuiUtil.beginGuiRender();
+      GuiUtil.renderLayer(this::renderHudButton);
+      ModuleComponent hovered = null;
+      this.expandedModes.clear();
+      Frame topFrame = this.getTopFrame(scaledMouseX, scaledMouseY);
+      Iterator var16 = this.frames.iterator();
 
-            for (Component component : frame.getComponents()) {
-                component.updateComponent(scaledMouseX, scaledMouseY);
-                if (component instanceof ModuleComponent) {
-                    ModuleComponent part = (ModuleComponent)component;
-                    if (part.isHovered()) {
-                        hovered = part;
-                    }
+      while(var16.hasNext()) {
+         Frame f = (Frame)var16.next();
+         f.updatePosition(scaledMouseX, scaledMouseY);
+         f.updateScroll();
+         f.updateComponents(scaledMouseX, componentMouseY(f, topFrame, scaledMouseX, scaledMouseY));
+         if (f.isVisible()) {
+            GuiUtil.renderLayer(f::renderFrame);
+         }
 
-                    this.addExpandedModes(part.getSubcomponents(), this.expandedModes);
-                }
+         Iterator var18 = f.getComponents().iterator();
+
+         while(var18.hasNext()) {
+            Component c = (Component)var18.next();
+            if (c instanceof ModuleComponent) {
+               ModuleComponent part = (ModuleComponent)c;
+               if (part.isHovered()) {
+                  hovered = part;
+               }
+
+               this.addExpandedModes(part.getSubcomponents(), this.expandedModes);
             }
-        }
+         }
+      }
 
-        for (ModeComponent overlay : this.expandedModes) {
-            overlay.renderExpanded(scaledMouseX, scaledMouseY);
-        }
+      if (!this.expandedModes.isEmpty()) {
+         GuiUtil.renderLayer(() -> {
+            Iterator var3 = this.expandedModes.iterator();
 
-        GlStateManager.popMatrix();
-        if (hovered != null && Module.get(GUI.class).tooltips) {
-            Frame parentFrame = hovered.parent;
-            if (!parentFrame.isOpen()) {
-                return;
-            }
-
-            if (hovered.mod != this.lastHoveredModule) {
-                this.lastHoveredModule = hovered.mod;
-                this.hoverStartTime = System.currentTimeMillis();
-            }
-
-            if (System.currentTimeMillis() - this.hoverStartTime < 250L) {
-                return;
+            while(var3.hasNext()) {
+               ModeComponent overlay = (ModeComponent)var3.next();
+               overlay.renderExpanded(scaledMouseX, scaledMouseY);
             }
 
-            String tooltip = hovered.mod.getTooltip();
-            if (tooltip != null && !tooltip.isEmpty()) {
-                int mouseXScaled = Mouse.getX() * sr.getScaledWidth() / mc.displayWidth;
-                int mouseYScaled = sr.getScaledHeight() - Mouse.getY() * sr.getScaledHeight() / mc.displayHeight - 1;
-                float guiTooltipscale = GuiUtil.getScale() / 2.0F;
-                int drawX = (int)((mouseXScaled + 6) / guiTooltipscale);
-                int drawY = (int)(mouseYScaled / guiTooltipscale);
-                int screenWidth = (int)(sr.getScaledWidth() / guiTooltipscale);
-                int screenHeight = (int)(sr.getScaledHeight() / guiTooltipscale);
-                int availableWidth = screenWidth - drawX - 8;
-                this.tooltipLines.clear();
-                StringBuilder sb = new StringBuilder(64);
-                GL11.glPushMatrix();
-                GL11.glScalef(guiTooltipscale, guiTooltipscale, 1.0F);
-                float fontScale = 10.5F;
+         });
+      }
 
-                for (String manualLine : tooltip.split("\n")) {
-                    sb.setLength(0);
-                    int wordStart = 0;
-                    int len = manualLine.length();
+      GuiUtil.endGuiRender();
+      if (hovered != null && ((GUI)Module.get(GUI.class)).tooltips) {
+         Frame parentFrame = hovered.frame;
+         if (!parentFrame.isOpen()) {
+            return;
+         }
 
-                    for (int i = 0; i <= len; i++) {
-                        if (i == len || manualLine.charAt(i) == ' ') {
-                            String word = manualLine.substring(wordStart, i);
-                            wordStart = i + 1;
-                            int oldLength = sb.length();
-                            if (oldLength != 0) {
-                                sb.append(' ');
-                            }
+         if (hovered.mod != this.lastHoveredModule) {
+            this.lastHoveredModule = hovered.mod;
+            this.hoverStartTime = System.currentTimeMillis();
+         }
 
-                            sb.append(word);
-                            if (Meowtils.fontRenderer.getStringWidth(sb.toString(), fontScale) > availableWidth) {
-                                sb.setLength(oldLength);
-                                this.tooltipLines.add(sb.toString());
-                                sb.setLength(0);
-                                sb.append(word);
-                            }
-                        }
-                    }
+         if (System.currentTimeMillis() - this.hoverStartTime < 250L) {
+            return;
+         }
 
-                    if (sb.length() > 0) {
+         String tooltip = hovered.mod.getTooltip();
+         if (tooltip != null && !tooltip.isEmpty()) {
+            int mouseXScaled = Mouse.getX() * sr.getScaledWidth() / mc.displayWidth;
+            int mouseYScaled = sr.getScaledHeight() - Mouse.getY() * sr.getScaledHeight() / mc.displayHeight - 1;
+            float guiTooltipScale = GuiUtil.getScale() / 2.0F;
+            int drawX = (int)((float)(mouseXScaled + 6) / guiTooltipScale);
+            int drawY = (int)((float)mouseYScaled / guiTooltipScale);
+            int screenWidth = (int)((float)sr.getScaledWidth() / guiTooltipScale);
+            int screenHeight = (int)((float)sr.getScaledHeight() / guiTooltipScale);
+            int availableWidth = screenWidth - drawX - 8;
+            this.tooltipLines.clear();
+            StringBuilder sb = new StringBuilder(64);
+            GlStateManager.pushMatrix();
+            GlStateManager.scale(guiTooltipScale, guiTooltipScale, 1.0F);
+            float fontScale = 10.5F;
+            String[] var28 = tooltip.split("\n");
+            int maxWidth = var28.length;
+
+            int totalHeight;
+            String manualLine;
+            int wordStart;
+            for(totalHeight = 0; totalHeight < maxWidth; ++totalHeight) {
+               manualLine = var28[totalHeight];
+               sb.setLength(0);
+               wordStart = 0;
+               int length = manualLine.length();
+
+               for(int idx = 0; idx <= length; ++idx) {
+                  if (idx == length || manualLine.charAt(idx) == ' ') {
+                     String word = manualLine.substring(wordStart, idx);
+                     wordStart = idx + 1;
+                     int oldLength = sb.length();
+                     if (oldLength != 0) {
+                        sb.append(' ');
+                     }
+
+                     sb.append(word);
+                     if (Meowtils.fontRenderer.getStringWidth(sb.toString(), 10.5F) > (float)availableWidth) {
+                        sb.setLength(oldLength);
                         this.tooltipLines.add(sb.toString());
-                    }
-                }
+                        sb.setLength(0);
+                        sb.append(word);
+                     }
+                  }
+               }
 
-                int lineHeight = mc.fontRendererObj.FONT_HEIGHT + 2;
-                int maxWidth = 0;
-
-                for (String line : this.tooltipLines) {
-                    maxWidth = (int)Math.max((float)maxWidth, Meowtils.fontRenderer.getStringWidth(line, fontScale));
-                }
-
-                int totalHeight = this.tooltipLines.size() * lineHeight;
-                if (drawX + maxWidth > screenWidth) {
-                    drawX = screenWidth - maxWidth - 8;
-                }
-
-                if (drawY + totalHeight > screenHeight) {
-                    drawY = screenHeight - totalHeight - 8;
-                }
-
-                if (drawX < 0) {
-                    drawX = 0;
-                }
-
-                if (drawY < 0) {
-                    drawY = 0;
-                }
-
-                int padding = 3;
-                Gui.drawRect(drawX - padding, drawY - padding, drawX + maxWidth + padding, drawY + totalHeight - 2 + padding, TOOLTIP_COLOR);
-
-                for (int ix = 0; ix < this.tooltipLines.size(); ix++) {
-                    Meowtils.fontRenderer.drawString(this.tooltipLines.get(ix), drawX, drawY + ix * lineHeight + 7, -1, fontScale);
-                }
-
-                GL11.glPopMatrix();
+               if (sb.length() > 0) {
+                  this.tooltipLines.add(sb.toString());
+               }
             }
-        }
-    }
 
-    public void handleMouseInput() throws IOException {
-        super.handleMouseInput();
-        int scroll = Mouse.getEventDWheel();
-        if (scroll != 0) {
-            int mouseX = (int)((float)(Mouse.getX() * this.width) / this.mc.displayWidth / GuiUtil.getScale());
-            int mouseY = (int)(
-                (this.height - (float)(Mouse.getY() * this.height) / this.mc.displayHeight - 1.0F) / GuiUtil.getScale()
-            );
-            int scrollSmoothness = Module.get(GUI.class).scrollSpeed;
+            int lineHeight = mc.fontRendererObj.FONT_HEIGHT + 2;
+            maxWidth = 0;
 
-            for (Frame frame : this.frames) {
-                if (frame.isMouseOverFrame(mouseX, mouseY)) {
-                    frame.scrollTarget += scroll > 0 ? scrollSmoothness : -scrollSmoothness;
-                    frame.clampScroll();
-                    break;
-                }
+            for(Iterator var43 = this.tooltipLines.iterator(); var43.hasNext(); maxWidth = (int)Math.max((float)maxWidth, Meowtils.fontRenderer.getStringWidth(manualLine, 10.5F))) {
+               manualLine = (String)var43.next();
             }
-        }
-    }
 
-    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-        float scale = GuiUtil.getScale();
-        int scaledMouseX = (int)(mouseX / scale);
-        int scaledMouseY = (int)(mouseY / scale);
-        this.hudEditorClicked(mouseX, mouseY, mouseButton);
-        List<ModeComponent> overlays = new ArrayList<>();
-
-        for (Frame frame : this.frames) {
-            for (Component component : frame.getComponents()) {
-                if (component instanceof ModuleComponent) {
-                    ModuleComponent part = (ModuleComponent)component;
-                    this.addExpandedModes(part.getSubcomponents(), overlays);
-                }
+            totalHeight = this.tooltipLines.size() * lineHeight;
+            if (drawX + maxWidth > screenWidth) {
+               drawX = screenWidth - maxWidth - 8;
             }
-        }
 
-        for (ModeComponent overlay : overlays) {
-            if (overlay.mouseClicked(scaledMouseX, scaledMouseY, mouseButton)) {
-                return;
+            if (drawY + totalHeight > screenHeight) {
+               drawY = screenHeight - totalHeight - 8;
             }
-        }
 
-        if (ModeComponent.expandedPart != null) {
-            boolean clickedInsideAny = false;
+            if (drawX < 0) {
+               drawX = 0;
+            }
+
+            if (drawY < 0) {
+               drawY = 0;
+            }
+
+            int padding = 3;
+            Gui.drawRect(drawX - 3, drawY - 3, drawX + maxWidth + 3, drawY + totalHeight - 2 + 3, TOOLTIP_COLOR);
+
+            for(int i = 0; i < this.tooltipLines.size(); ++i) {
+               GuiUtil.drawString((String)this.tooltipLines.get(i), (float)drawX, (float)(drawY + i * lineHeight + 7), -1, 10.5F);
+            }
+
+            GlStateManager.popMatrix();
+         }
+      }
+
+   }
+
+   private Frame getTopFrame(int mouseX, int mouseY) {
+      for(int i = this.frames.size() - 1; i >= 0; --i) {
+         Frame frame = (Frame)this.frames.get(i);
+         if (frame.isMouseOverFrame(mouseX, mouseY)) {
+            return frame;
+         }
+      }
+
+      return null;
+   }
+
+   private static int componentMouseY(Frame frame, Frame topFrame, int mouseX, int mouseY) {
+      return frame == topFrame && frame.isMouseOnContent(mouseX, mouseY) ? mouseY : -1073741824;
+   }
+
+   public void handleMouseInput() {
+      super.handleMouseInput();
+      int scroll = Mouse.getEventDWheel();
+      if (scroll != 0) {
+         int mouseX = (int)((float)(Mouse.getX() * this.width) / (float)this.mc.displayWidth / GuiUtil.getScale());
+         int mouseY = (int)(((float)this.height - (float)(Mouse.getY() * this.height) / (float)this.mc.displayHeight - 1.0F) / GuiUtil.getScale());
+         int scrollAmount = ((GUI)Module.get(GUI.class)).scrollSpeed;
+         Frame frame = this.getTopFrame(mouseX, mouseY);
+         if (frame != null && frame.isScrollable()) {
+            frame.scroll(scroll > 0 ? -scrollAmount : scrollAmount);
             ModeComponent expanded = ModeComponent.expandedPart;
-            int boxX = expanded.component.parent.getX();
-            int topY = expanded.component.parent.getY() + 4 + expanded.offset;
-            int boxWidth = 80;
-            int totalHeight = 11;
-            if (expanded.modeExpanded()) {
-                int extra = (expanded.option.getModes().size() - 1) * 10;
-                totalHeight += extra;
+            if (expanded != null && expanded.moduleComponent.frame == frame) {
+               expanded.collapse();
             }
 
-            if (scaledMouseX > boxX && scaledMouseX < boxX + boxWidth && scaledMouseY > topY && scaledMouseY < topY + totalHeight) {
-                clickedInsideAny = true;
+         }
+      }
+   }
+
+   protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
+      float scale = GuiUtil.getScale();
+      int scaledMouseX = (int)((float)mouseX / scale);
+      int scaledMouseY = (int)((float)mouseY / scale);
+      this.hudEditorClicked(scaledMouseX, scaledMouseY, mouseButton);
+      List<ModeComponent> overlays = new ArrayList();
+      Iterator var8 = this.frames.iterator();
+
+      Frame topFrame;
+      while(var8.hasNext()) {
+         topFrame = (Frame)var8.next();
+         Iterator var10 = topFrame.getComponents().iterator();
+
+         while(var10.hasNext()) {
+            Component c = (Component)var10.next();
+            if (c instanceof ModuleComponent) {
+               this.addExpandedModes(((ModuleComponent)c).getSubcomponents(), overlays);
             }
+         }
+      }
 
-            if (!clickedInsideAny) {
-                expanded.expanded = false;
-                ModeComponent.expandedPart = null;
+      var8 = overlays.iterator();
+
+      while(var8.hasNext()) {
+         ModeComponent overlay = (ModeComponent)var8.next();
+         if (overlay.mouseClicked(scaledMouseX, scaledMouseY, mouseButton)) {
+            return;
+         }
+      }
+
+      ModeComponent expanded = ModeComponent.expandedPart;
+      if (expanded != null && !expanded.isMouseOverDropdown(scaledMouseX, scaledMouseY)) {
+         expanded.collapse();
+      }
+
+      topFrame = this.getTopFrame(scaledMouseX, scaledMouseY);
+      boolean headerClicked = topFrame != null && topFrame.isMouseOnHeader(scaledMouseX, scaledMouseY);
+      if (headerClicked && mouseButton == 0) {
+         topFrame.setDrag(true);
+         topFrame.dragX = scaledMouseX - topFrame.getX();
+         topFrame.dragY = scaledMouseY - topFrame.getY();
+      }
+
+      if (headerClicked && mouseButton == 1) {
+         topFrame.setOpen(!topFrame.isOpen());
+      }
+
+      Iterator var19 = this.frames.iterator();
+
+      while(true) {
+         Frame frame;
+         do {
+            do {
+               if (!var19.hasNext()) {
+                  if (headerClicked) {
+                     this.frames.remove(topFrame);
+                     this.frames.add(topFrame);
+                  }
+
+                  return;
+               }
+
+               frame = (Frame)var19.next();
+            } while(!frame.isOpen());
+         } while(frame.getComponents().isEmpty());
+
+         int componentMouseY = componentMouseY(frame, topFrame, scaledMouseX, scaledMouseY);
+         Iterator var14 = frame.getComponents().iterator();
+
+         while(var14.hasNext()) {
+            Component c = (Component)var14.next();
+            c.mouseClicked(scaledMouseX, componentMouseY, mouseButton);
+         }
+      }
+   }
+
+   private void renderHudButton() {
+      int y = this.getHudButtonY();
+      GuiUtil.resetColor();
+      GuiUtil.drawAsset(HUD_BUTTON, 6.0F, (float)y);
+      GuiUtil.drawStringWithShadow("HUD Editor", 25.0F, (float)(y + 10), -1, 7.0F);
+   }
+
+   private int getHudButtonY() {
+      return (int)((float)this.mc.displayHeight / GuiUtil.displayPixelsPerUnit()) - 20;
+   }
+
+   private void hudEditorClicked(int mouseX, int mouseY, int mouseButton) {
+      if (mouseButton == 0 && GuiUtil.isInside(mouseX, mouseY, 6.0F, (float)this.getHudButtonY(), 73.0F, 14.0F)) {
+         this.mc.displayGuiScreen(new HudEditor());
+      }
+
+   }
+
+   private void addExpandedModes(List<Component> components, List<ModeComponent> result) {
+      Iterator var3 = (new ArrayList(components)).iterator();
+
+      while(var3.hasNext()) {
+         Component c = (Component)var3.next();
+         if (c instanceof ModeComponent) {
+            ModeComponent mode = (ModeComponent)c;
+            if (mode.modeExpanded()) {
+               result.add(mode);
             }
-        }
-
-        for (Frame frame : this.frames) {
-            if (frame.isWithinHeader(scaledMouseX, scaledMouseY) && mouseButton == 0) {
-                frame.setDrag(true);
-                frame.dragX = scaledMouseX - frame.getX();
-                frame.dragY = scaledMouseY - frame.getY();
+         } else if (c instanceof ExpandComponent) {
+            ExpandComponent expand = (ExpandComponent)c;
+            if (expand.expandValue.getState()) {
+               this.addExpandedModes(new ArrayList(expand.getComponents()), result);
             }
+         }
+      }
 
-            if (frame.isWithinHeader(scaledMouseX, scaledMouseY) && mouseButton == 1) {
-                frame.setOpen(!frame.isOpen());
-            }
+   }
 
-            if (frame.isOpen() && !frame.getComponents().isEmpty()) {
-                for (Component componentx : frame.getComponents()) {
-                    componentx.mouseClicked(scaledMouseX, scaledMouseY, mouseButton);
-                }
-            }
-        }
-    }
+   protected void keyTyped(char typedChar, int keyCode) {
+      Iterator var3 = this.frames.iterator();
 
-    private void hudEditorClicked(int mouseX, int mouseY, int mouseButton) {
-        ScaledResolution sr = new ScaledResolution(this.mc);
-        int screenHeightButton = sr.getScaledHeight();
-        int buttonX = 6;
-        int buttonY = screenHeightButton - 20;
-        int buttonW = 72;
-        int buttonH = 13;
-        if (mouseButton == 0 && mouseX >= buttonX && mouseX <= buttonX + buttonW && mouseY >= buttonY && mouseY <= buttonY + buttonH) {
-            this.mc.displayGuiScreen(new HudEditor());
-        }
-    }
+      while(true) {
+         Frame frame;
+         do {
+            do {
+               do {
+                  if (!var3.hasNext()) {
+                     if (keyCode == 1) {
+                        this.mc.displayGuiScreen((GuiScreen)null);
+                     }
 
-    private void addExpandedModes(List<Component> components, List<ModeComponent> result) {
-        for (Component c : new ArrayList<>(components)) {
-            if (c instanceof ModeComponent) {
-                ModeComponent mode = (ModeComponent)c;
-                if (mode.modeExpanded()) {
-                    result.add(mode);
-                }
-            } else if (c instanceof ExpandComponent) {
-                ExpandComponent expand = (ExpandComponent)c;
-                if (expand.option.getState()) {
-                    this.addExpandedModes(new ArrayList<>(expand.getSub()), result);
-                }
-            }
-        }
-    }
+                     return;
+                  }
 
-    protected void keyTyped(char typedChar, int keyCode) {
-        for (Frame frame : this.frames) {
-            if (frame.isOpen() && (keyCode != 1 || TextComponent.isTyping()) && !frame.getComponents().isEmpty()) {
-                for (Component component : frame.getComponents()) {
-                    component.keyTyped(typedChar, keyCode);
-                }
-            }
-        }
+                  frame = (Frame)var3.next();
+               } while(!frame.isOpen());
+            } while(keyCode == 1 && !TextComponent.isTyping());
+         } while(frame.getComponents().isEmpty());
 
-        if (keyCode == 1) {
-            this.mc.displayGuiScreen(null);
-        }
-    }
+         Iterator var5 = frame.getComponents().iterator();
 
-    protected void mouseReleased(int mouseX, int mouseY, int state) {
-        for (Frame frame : this.frames) {
-            frame.setDrag(false);
-        }
-    }
+         while(var5.hasNext()) {
+            Component component = (Component)var5.next();
+            component.keyTyped(typedChar, keyCode);
+         }
+      }
+   }
 
-    public boolean doesGuiPauseGame() {
-        return false;
-    }
+   protected void mouseReleased(int mouseX, int mouseY, int state) {
+      Iterator var4 = this.frames.iterator();
 
-    public void initGui() {
-        super.initGui();
-        Keyboard.enableRepeatEvents(true);
-        this.applyBlur();
-    }
+      while(var4.hasNext()) {
+         Frame frame = (Frame)var4.next();
+         frame.setDrag(false);
+      }
 
-    public void onGuiClosed() {
-        super.onGuiClosed();
-        Keyboard.enableRepeatEvents(false);
-        this.clearBlur();
+   }
 
-        for (Frame frame : this.frames) {
-            frame.resetScroll();
-        }
-    }
+   public boolean doesGuiPauseGame() {
+      return false;
+   }
 
-    private void applyBlur() {
-        if (Module.get(GUI.class).blurGui && !this.blurActive) {
-            this.clearBlur();
+   public void initGui() {
+      super.initGui();
+      Keyboard.enableRepeatEvents(true);
+      this.applyBlur();
+   }
 
-            try {
-                this.mc.entityRenderer.loadShader(BLUR_SHADER);
-                this.blurActive = true;
-            } catch (Exception var2) {
-                var2.printStackTrace();
-            }
-        }
-    }
+   public void onGuiClosed() {
+      super.onGuiClosed();
+      Keyboard.enableRepeatEvents(false);
+      this.clearBlur();
+      Iterator var1 = this.frames.iterator();
 
-    private void clearBlur() {
-        if (this.blurActive && this.mc.entityRenderer.getShaderGroup() != null) {
-            this.mc.entityRenderer.getShaderGroup().deleteShaderGroup();
-            this.blurActive = false;
-        }
-    }
+      while(var1.hasNext()) {
+         Frame frame = (Frame)var1.next();
+         frame.resetScroll();
+      }
 
-    public void rebuildExtensionsFrame() {
-        for (Frame frame : this.frames) {
-            if (frame.category == Module.Category.Extensions) {
-                frame.rebuild();
-                return;
-            }
-        }
-    }
+   }
 
-    public void rebuildFrames() {
-        for (Frame frame : this.frames) {
-            frame.rebuild();
-        }
-    }
+   private void applyBlur() {
+      if (((GUI)Module.get(GUI.class)).blurGui && !this.blurActive) {
+         this.clearBlur();
+         ReflectEntityRenderer.INSTANCE.loadShader(this.mc.entityRenderer, BLUR_SHADER);
+         this.blurActive = true;
+      }
+
+   }
+
+   private void clearBlur() {
+      if (this.blurActive && this.mc.entityRenderer.getShaderGroup() != null) {
+         this.mc.entityRenderer.getShaderGroup().deleteShaderGroup();
+         this.blurActive = false;
+      }
+
+   }
+
+   public void rebuildExtensionsFrame() {
+      Iterator var1 = this.frames.iterator();
+
+      Frame frame;
+      do {
+         if (!var1.hasNext()) {
+            return;
+         }
+
+         frame = (Frame)var1.next();
+      } while(frame.category != Module.Category.Extensions);
+
+      frame.rebuild();
+   }
+
+   public void rebuildFrames() {
+      Iterator var1 = this.frames.iterator();
+
+      while(var1.hasNext()) {
+         Frame frame = (Frame)var1.next();
+         frame.rebuild();
+      }
+
+   }
+
+   static {
+      VERSION_TAG = "Meowtils " + Meowtils.VERSION + (Meowtils.DEV ? "-DEV" : (Meowtils.BETA ? "-" + Meowtils.BETA_VERSION : ""));
+      HUD_BUTTON = TextureManager.get("textures/gui/hud_button.png");
+      BLUR_SHADER = new ResourceLocation("minecraft", "shaders/post/blur.json");
+      TOOLTIP_COLOR = (new Color(14, 14, 14)).getRGB();
+   }
 }

@@ -5,15 +5,15 @@ import java.util.List;
 import net.minecraft.command.CommandException;
 
 public abstract class ClientCommand {
-    public abstract String getName();
+   public abstract String getName();
 
-    public abstract void process(String[] var1) throws CommandException;
+   public abstract void process(String[] var1) throws CommandException;
 
-    public List<String> getAliases() {
-        return Collections.emptyList();
-    }
+   public List<String> getAliases() {
+      return Collections.emptyList();
+   }
 
-    public boolean tabCompleteNames() {
-        return false;
-    }
+   public boolean tabCompleteNames() {
+      return false;
+   }
 }

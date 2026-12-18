@@ -9,20 +9,18 @@ import wtf.tatp.meowtils.handler.command.ClientCommand;
 import wtf.tatp.meowtils.module.hypixel.AccountHider;
 
 public class CustomNameCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "customname";
-    }
+   public String getName() {
+      return "customname";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        if (args.length == 0) {
-            Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /customname <text>");
-        } else {
-            AccountHider a = Module.get(AccountHider.class);
-            a.customName = String.join(" ", args);
-            ConfigManager.save();
-            Meowtils.addMessage(EnumChatFormatting.GREEN + "Set custom name to: " + EnumChatFormatting.RESET + a.customName);
-        }
-    }
+   public void process(String[] args) throws CommandException {
+      AccountHider a = (AccountHider)Module.get(AccountHider.class);
+      if (args.length == 0) {
+         Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /customname <text>");
+      } else {
+         a.customName = String.join(" ", args);
+         ConfigManager.save();
+         Meowtils.addMessage(EnumChatFormatting.GREEN + "Set custom name to: " + EnumChatFormatting.RESET + a.customName);
+      }
+   }
 }

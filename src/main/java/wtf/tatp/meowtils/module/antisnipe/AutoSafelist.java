@@ -13,74 +13,66 @@ import wtf.tatp.meowtils.manager.NotificationManager;
 import wtf.tatp.meowtils.manager.lists.SafelistManager;
 import wtf.tatp.meowtils.manager.session.Bedwars;
 import wtf.tatp.meowtils.manager.session.Server;
-import wtf.tatp.meowtils.module.meowtils.Notifications;
+import wtf.tatp.meowtils.module.meowtils.Settings;
 import wtf.tatp.meowtils.util.MojangNameToUUID;
 import wtf.tatp.meowtils.util.NameUtil;
 
 public class AutoSafelist extends Module {
-    @Config
-    public boolean enabled = false;
-    @Config
-    public int key = 0;
-    @Config
-    public boolean autoSafelistMessage = true;
+   @Config
+   public boolean enabled = false;
+   @Config
+   public int key = 0;
+   @Config
+   public boolean autoSafelistMessage = true;
 
-    public AutoSafelist() {
-        super("AutoSafelist", Module.Category.Antisnipe);
-        this.tag(Module.ModuleTag.LEGIT);
-        this.tooltip("Automatically safelists players that take a final death.");
-        this.addToggle(new ToggleValue("Safelist feedback", "autoSafelistMessage", this));
-    }
+   public AutoSafelist() {
+      super("AutoSafelist", Module.Category.Antisnipe);
+      this.tag(Module.ModuleTag.LEGIT);
+      this.tooltip("Automatically safelists players that take a final death.");
+      this.addToggle(new ToggleValue("Safelist feedback", "autoSafelistMessage", this));
+   }
 
-    @EventTarget
-    public void onChatReceived(ChatReceivedEvent event) {
-        if (event.getType() == 0) {
-            if (!Bedwars.GAME.isNotActive()) {
-                String msg = event.getComponent().getUnformattedText();
-                if (msg.contains("FINAL KILL!")) {
-                    Matcher matcher = Pattern.compile("^([A-Za-z0-9_]+)(?=[\\s'])").matcher(msg);
-                    if (matcher.find()) {
-                        String player = matcher.group(1);
-                        if (player.equals(this.mc.thePlayer.getName())) {
-                            return;
+   @EventTarget
+   public void onChatReceived(ChatReceivedEvent event) {
+      if (event.getType() == 0) {
+         if (!Bedwars.GAME.isNotActive()) {
+            String msg = event.getComponent().getUnformattedText();
+            if (msg.contains("FINAL KILL!")) {
+               Matcher matcher = Pattern.compile("^([A-Za-z0-9_]+)(?=[\\s'])").matcher(msg);
+               if (matcher.find()) {
+                  String player = matcher.group(1);
+                  if (player.equals(this.mc.thePlayer.getName())) {
+                     return;
+                  }
+
+                  if (Server.HYPIXEL_REPLAY.isActive()) {
+                     return;
+                  }
+
+                  MojangNameToUUID.lookup(player, (uuid) -> {
+                     if (!SafelistManager.isSafelisted(uuid) && !SafelistManager.isSafelisted(player)) {
+                        if (uuid != null) {
+                           SafelistManager.add(uuid);
+                        } else {
+                           SafelistManager.add(player);
                         }
 
-                        if (Server.HYPIXEL_REPLAY.isActive()) {
-                            return;
+                        if (this.autoSafelistMessage) {
+                           if (Settings.getMode() != Settings.NotificationPreference.NOTIFICATION) {
+                              Meowtils.addMessage(EnumChatFormatting.GREEN + "Auto-safelisted " + EnumChatFormatting.RESET + NameUtil.getTabDisplayName(player) + EnumChatFormatting.GREEN + ".");
+                           }
+
+                           if (Settings.getMode() != Settings.NotificationPreference.CHAT) {
+                              NotificationManager.show("AutoSafelist", NameUtil.getTabDisplayName(player), NotificationManager.Type.INFO, 1000L);
+                           }
                         }
 
-                        MojangNameToUUID.lookup(
-                            player,
-                            uuid -> {
-                                if (!SafelistManager.isSafelisted(uuid) && !SafelistManager.isSafelisted(player)) {
-                                    if (uuid != null) {
-                                        SafelistManager.add(uuid);
-                                    } else {
-                                        SafelistManager.add(player);
-                                    }
-
-                                    if (this.autoSafelistMessage) {
-                                        if (Notifications.getMode() != Notifications.Mode.NOTIFICATION) {
-                                            Meowtils.addMessage(
-                                                EnumChatFormatting.GREEN
-                                                    + "Auto-safelisted "
-                                                    + EnumChatFormatting.RESET
-                                                    + NameUtil.getTabDisplayName(player)
-                                                    + EnumChatFormatting.GREEN
-                                                    + "."
-                                            );
-                                        }
-
-                                        if (Notifications.getMode() != Notifications.Mode.CHAT) {
-                                            NotificationManager.show("AutoSafelist", NameUtil.getTabDisplayName(player), NotificationManager.Type.INFO, 1000L);
-                                        }
-                                    }
-                                }
-                            }
-                        );
-                    }
-                }
+                     }
+                  });
+               }
             }
-        }
-    }
+
+         }
+      }
+   }
 }

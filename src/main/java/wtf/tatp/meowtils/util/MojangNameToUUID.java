@@ -6,102 +6,154 @@ import com.mojang.authlib.GameProfile;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Iterator;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.entity.player.EntityPlayer;
-import wtf.tatp.meowtils.event.ClientTickEvent;
-import wtf.tatp.meowtils.event.api.EventManager;
-import wtf.tatp.meowtils.event.api.EventTarget;
+import wtf.tatp.meowtils.Meowtils;
+import wtf.tatp.meowtils.stats.util.StatsUtil;
 
 public class MojangNameToUUID {
-    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2);
+   private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2, (r) -> {
+      Thread t = new Thread(r, "Meowtils-UUID-Lookup");
+      t.setDaemon(true);
+      return t;
+   });
 
-    public static void lookup(String name, Consumer<String> callback) {
-        EXECUTOR.submit(() -> {
-            String local = lookupLocal(name);
-            String result = local != null ? local : lookupFromAPI(name);
-            new MojangNameToUUID.MainThreadCallback(result, callback);
-        });
-    }
+   public static void lookup(String name, Consumer<String> callback) {
+      Minecraft mc = Minecraft.getMinecraft();
+      if (callback != null) {
+         if (name != null && !name.isEmpty()) {
+            if (!mc.isCallingFromMinecraftThread()) {
+               mc.addScheduledTask(() -> {
+                  lookup(name, callback);
+               });
+            } else {
+               String local = lookupLocal(name);
+               if (local != null) {
+                  callback.accept(local);
+               } else {
+                  try {
+                     EXECUTOR.submit(() -> {
+                        String result = lookupFromAPI(name);
+                        mc.addScheduledTask(() -> {
+                           try {
+                              callback.accept(result);
+                           } catch (Throwable var3) {
+                              Meowtils.error("UUID callback failed: " + var3);
+                           }
 
-    private static String lookupLocal(String name) {
-        Minecraft mc = Minecraft.getMinecraft();
-        if (mc.theWorld != null) {
-            for (EntityPlayer player : mc.theWorld.playerEntities) {
-                GameProfile gameProfile = player.getGameProfile();
-                if (gameProfile.getName().equalsIgnoreCase(name)) {
-                    return gameProfile.getId().toString();
-                }
+                        });
+                     });
+                  } catch (Throwable var5) {
+                     callback.accept(null);
+                  }
+
+               }
             }
-        }
+         } else {
+            callback.accept(null);
+         }
+      }
+   }
 
-        if (mc.getNetHandler() != null) {
-            for (NetworkPlayerInfo info : mc.getNetHandler().getPlayerInfoMap()) {
-                GameProfile gameProfile = info.getGameProfile();
-                if (gameProfile.getName().equalsIgnoreCase(name)) {
-                    return gameProfile.getId().toString();
-                }
+   private static String lookupLocal(String name) {
+      Minecraft mc = Minecraft.getMinecraft();
+      NetHandlerPlayClient netHandler = mc.getNetHandler();
+      Iterator var3;
+      GameProfile gameProfile;
+      if (mc.theWorld != null) {
+         var3 = mc.theWorld.playerEntities.iterator();
+
+         while(var3.hasNext()) {
+            EntityPlayer player = (EntityPlayer)var3.next();
+            if (player != null) {
+               gameProfile = player.getGameProfile();
+               if (gameProfile != null && gameProfile.getName() != null && gameProfile.getId() != null && gameProfile.getName().equalsIgnoreCase(name)) {
+                  return gameProfile.getId().toString();
+               }
             }
-        }
+         }
+      }
 
-        return null;
-    }
+      if (netHandler != null) {
+         var3 = netHandler.getPlayerInfoMap().iterator();
 
-    private static String lookupFromAPI(String name) {
-        HttpURLConnection connection = null;
+         while(var3.hasNext()) {
+            NetworkPlayerInfo info = (NetworkPlayerInfo)var3.next();
+            if (info != null) {
+               gameProfile = info.getGameProfile();
+               if (gameProfile != null && gameProfile.getName() != null && gameProfile.getId() != null && gameProfile.getName().equalsIgnoreCase(name)) {
+                  return gameProfile.getId().toString();
+               }
+            }
+         }
+      }
 
-        String var7;
-        try {
+      return null;
+   }
+
+   private static String lookupFromAPI(String name) {
+      HttpURLConnection conn = null;
+
+      String raw;
+      try {
+         InputStreamReader reader;
+         try {
             URL url = new URL("https://api.mojang.com/users/profiles/minecraft/" + name);
-            connection = (HttpURLConnection)url.openConnection();
-            connection.setRequestMethod("GET");
-            connection.setReadTimeout(5000);
-            connection.setConnectTimeout(5000);
-            connection.setRequestProperty("User-Agent", "Mozilla/5.0");
-            if (connection.getResponseCode() != 200) {
-                return null;
+            conn = (HttpURLConnection)url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setReadTimeout(5000);
+            conn.setConnectTimeout(5000);
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0");
+            if (conn.getResponseCode() != 200) {
+               StatsUtil.drainErrorStream(conn);
+               return null;
             }
 
-            try (InputStreamReader reader = new InputStreamReader(connection.getInputStream())) {
-                JsonObject response = new JsonParser().parse(reader).getAsJsonObject();
-                String raw = response.get("id").getAsString();
-                var7 = raw.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
+            reader = new InputStreamReader(conn.getInputStream());
+            Throwable var4 = null;
+
+            try {
+               JsonObject response = (new JsonParser()).parse(reader).getAsJsonObject();
+               if (response != null && response.has("id") && !response.get("id").isJsonNull()) {
+                  raw = response.get("id").getAsString();
+                  String var7 = raw.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5");
+                  return var7;
+               }
+
+               raw = null;
+            } catch (Throwable var27) {
+               var4 = var27;
+               throw var27;
+            } finally {
+               if (reader != null) {
+                  if (var4 != null) {
+                     try {
+                        reader.close();
+                     } catch (Throwable var26) {
+                        var4.addSuppressed(var26);
+                     }
+                  } else {
+                     reader.close();
+                  }
+               }
+
             }
-        } catch (Exception var27) {
+         } catch (Exception var29) {
             return null;
-        } finally {
-            if (connection != null) {
-                connection.disconnect();
-            }
-        }
+         }
+      } finally {
+         if (conn != null) {
+            conn.disconnect();
+         }
 
-        return var7;
-    }
+      }
 
-    private static class MainThreadCallback {
-        private final String uuid;
-        private final Consumer<String> callback;
-
-        public MainThreadCallback(String uuid, Consumer<String> callback) {
-            this.uuid = uuid;
-            this.callback = callback;
-            EventManager.register(this);
-        }
-
-        @EventTarget
-        public void onClientTick(ClientTickEvent event) {
-            if (event.getPhase() == ClientTickEvent.Phase.PRE) {
-                try {
-                    if (Minecraft.getMinecraft().theWorld != null && Minecraft.getMinecraft().thePlayer != null) {
-                        this.callback.accept(this.uuid);
-                    }
-                } finally {
-                    EventManager.unregister(this);
-                }
-            }
-        }
-    }
+      return raw;
+   }
 }

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "meowtils",
+  "version": "2.1.0",
+  "name": "Meowtils",
+  "environment": "client",
+  "entrypoints": {
+    "preLaunch": [
+      "wtf.tatp.meowtils.asm.api.loading.MeowtilsPreLaunch"
+    ]
+  },
+  "depends": {
+    "minecraft": "1.8.9"
+  }
+}

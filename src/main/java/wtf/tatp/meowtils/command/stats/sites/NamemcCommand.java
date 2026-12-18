@@ -12,31 +12,23 @@ import wtf.tatp.meowtils.handler.command.ClientCommand;
 import wtf.tatp.meowtils.util.Prefix;
 
 public class NamemcCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "namemc";
-    }
+   public String getName() {
+      return "namemc";
+   }
 
-    @Override
-    public List<String> getAliases() {
-        return Arrays.asList("nmc");
-    }
+   public List<String> getAliases() {
+      return Arrays.asList("nmc");
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        Minecraft mc = Minecraft.getMinecraft();
-        String player = args.length == 0 ? mc.thePlayer.getName() : args[0];
-        ChatComponentText message = new ChatComponentText(
-            Prefix.getPrefix() + EnumChatFormatting.GOLD.toString() + EnumChatFormatting.BOLD + player + "'s profile on NameMC"
-        );
-        message.setChatStyle(
-            message.getChatStyle().setChatClickEvent(new ClickEvent(Action.OPEN_URL, "https://namemc.com/profile/" + player)).setUnderlined(true)
-        );
-        mc.thePlayer.addChatMessage(message);
-    }
+   public void process(String[] args) throws CommandException {
+      Minecraft mc = Minecraft.getMinecraft();
+      String player = args.length == 0 ? mc.thePlayer.getName() : args[0];
+      ChatComponentText message = new ChatComponentText(Prefix.getPrefix() + EnumChatFormatting.GOLD.toString() + EnumChatFormatting.BOLD + player + "'s profile on NameMC");
+      message.setChatStyle(message.getChatStyle().setChatClickEvent(new ClickEvent(Action.OPEN_URL, "https://namemc.com/profile/" + player)).setUnderlined(true));
+      mc.thePlayer.addChatMessage(message);
+   }
 
-    @Override
-    public boolean tabCompleteNames() {
-        return true;
-    }
+   public boolean tabCompleteNames() {
+      return true;
+   }
 }

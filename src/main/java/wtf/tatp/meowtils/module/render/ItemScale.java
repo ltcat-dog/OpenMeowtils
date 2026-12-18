@@ -15,92 +15,96 @@ import wtf.tatp.meowtils.gui.values.SliderValue;
 import wtf.tatp.meowtils.gui.values.ToggleValue;
 
 public class ItemScale extends Module {
-    @Config
-    public boolean enabled = false;
-    @Config
-    public int key = 0;
-    @Config
-    public float scale = 2.5F;
-    @Config
-    public boolean importantOnly = false;
-    @Config
-    public boolean resources = true;
-    @Config
-    public boolean gear = true;
-    @Config
-    public boolean heads = true;
+   @Config
+   public boolean enabled = false;
+   @Config
+   public int key = 0;
+   @Config
+   public float scale = 2.5F;
+   @Config
+   public boolean importantOnly = true;
+   @Config
+   public boolean resources = true;
+   @Config
+   public boolean gear = true;
+   @Config
+   public boolean heads = true;
 
-    public ItemScale() {
-        super("ItemScale", Module.Category.Render);
-        this.tag(Module.ModuleTag.LEGIT);
-        this.tooltip("Scale dropped items.");
-        this.addSlider(new SliderValue("Scale", 0.5, 5.0, 0.1, "x", "scale", this, float.class));
-        this.addToggle(new ToggleValue("Important only", "importantOnly", this));
-        this.addCheck(new CheckValue("§7Include §bGear", "gear", this));
-        this.addCheck(new CheckValue("§7Include §6Resources", "resources", this));
-        this.addCheck(new CheckValue("§7Include §dHeads", "heads", this));
-    }
+   public ItemScale() {
+      super("ItemScale", Module.Category.Render);
+      this.tag(Module.ModuleTag.LEGIT);
+      this.tooltip("Scale dropped items.");
+      this.addSlider(new SliderValue("Scale", 0.5D, 5.0D, 0.1D, "x", "scale", this, Float.TYPE));
+      this.addToggle(new ToggleValue("Important only", "importantOnly", this));
+      this.addCheck(new CheckValue("§7Include §bGear", "gear", this));
+      this.addCheck(new CheckValue("§7Include §6Resources", "resources", this));
+      this.addCheck(new CheckValue("§7Include §dHeads", "heads", this));
+   }
 
-    public static boolean shouldScale(Item item) {
-        ItemScale i = Module.get(ItemScale.class);
-        if (item == null) {
-            return false;
-        } else if (!i.importantOnly) {
-            return false;
-        } else {
-            if (i.resources) {
-                if (item == Items.iron_ingot) {
-                    return true;
-                }
-
-                if (item == Items.gold_ingot) {
-                    return true;
-                }
-
-                if (item == Items.diamond) {
-                    return true;
-                }
-
-                if (item == Items.emerald) {
-                    return true;
-                }
-
-                if (item == Items.golden_apple) {
-                    return true;
-                }
-
-                if (item == Items.potionitem) {
-                    return true;
-                }
+   public static boolean shouldScale(Item item) {
+      ItemScale i = (ItemScale)Module.get(ItemScale.class);
+      if (item == null) {
+         return false;
+      } else if (!i.importantOnly) {
+         return false;
+      } else {
+         if (i.resources) {
+            if (item == Items.iron_ingot) {
+               return true;
             }
 
-            if (i.gear) {
-                if (item instanceof ItemSword) {
-                    return true;
-                }
-
-                if (item instanceof ItemPickaxe) {
-                    return true;
-                }
-
-                if (item instanceof ItemAxe) {
-                    return true;
-                }
-
-                if (item instanceof ItemSpade) {
-                    return true;
-                }
-
-                if (item instanceof ItemHoe) {
-                    return true;
-                }
-
-                if (item instanceof ItemArmor) {
-                    return true;
-                }
+            if (item == Items.gold_ingot) {
+               return true;
             }
 
-            return i.heads ? item == Items.skull : false;
-        }
-    }
+            if (item == Items.diamond) {
+               return true;
+            }
+
+            if (item == Items.emerald) {
+               return true;
+            }
+
+            if (item == Items.golden_apple) {
+               return true;
+            }
+
+            if (item == Items.potionitem) {
+               return true;
+            }
+         }
+
+         if (i.gear) {
+            if (item instanceof ItemSword) {
+               return true;
+            }
+
+            if (item instanceof ItemPickaxe) {
+               return true;
+            }
+
+            if (item instanceof ItemAxe) {
+               return true;
+            }
+
+            if (item instanceof ItemSpade) {
+               return true;
+            }
+
+            if (item instanceof ItemHoe) {
+               return true;
+            }
+
+            if (item instanceof ItemArmor) {
+               return true;
+            }
+         }
+
+         if (i.heads) {
+            return item == Items.skull;
+         } else {
+            return false;
+         }
+      }
+   }
 }

@@ -9,18 +9,18 @@ import wtf.tatp.meowtils.handler.LatencyHandler;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
 
 public class PingCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "meowping";
-    }
+   public String getName() {
+      return "meowping";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        if (Minecraft.getMinecraft().isSingleplayer()) {
-            Meowtils.addMessage(EnumChatFormatting.RED + "Ping command only works in multiplayer!");
-        } else {
-            ServerData serverData = Minecraft.getMinecraft().getCurrentServerData();
-            LatencyHandler.ping(serverData, ping -> Meowtils.addMessage("Ping: " + LatencyHandler.getLatencyColor(ping) + ping + "ms"));
-        }
-    }
+   public void process(String[] args) throws CommandException {
+      if (Minecraft.getMinecraft().isSingleplayer()) {
+         Meowtils.addMessage(EnumChatFormatting.RED + "Ping command only works in multiplayer!");
+      } else {
+         ServerData serverData = Minecraft.getMinecraft().getCurrentServerData();
+         LatencyHandler.ping(serverData, (ping) -> {
+            Meowtils.addMessage("Ping: " + LatencyHandler.getLatencyColor(ping) + ping + "ms");
+         });
+      }
+   }
 }

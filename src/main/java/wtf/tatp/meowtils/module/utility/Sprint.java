@@ -7,21 +7,21 @@ import wtf.tatp.meowtils.event.api.EventTarget;
 import wtf.tatp.meowtils.gui.Module;
 
 public class Sprint extends Module {
-    @Config
-    public boolean enabled = false;
-    @Config
-    public int key = 0;
+   @Config
+   public boolean enabled = false;
+   @Config
+   public int key = 0;
 
-    public Sprint() {
-        super("Sprint", Module.Category.Utility);
-        this.tag(Module.ModuleTag.LEGIT);
-        this.tooltip("Automatically toggles sprint for you.");
-    }
+   public Sprint() {
+      super("Sprint", Module.Category.Utility);
+      this.tag(Module.ModuleTag.LEGIT);
+      this.tooltip("Automatically toggles sprint for you.");
+   }
 
-    @EventTarget
-    public void onRenderTick(RenderTickEvent event) {
-        if (this.mc.thePlayer != null && this.mc.theWorld != null && event.getPhase() == RenderTickEvent.Phase.PRE) {
-            KeyBinding.setKeyBindState(this.mc.gameSettings.keyBindSprint.getKeyCode(), true);
-        }
-    }
+   @EventTarget
+   public void onRenderTick(RenderTickEvent event) {
+      if (this.mc.thePlayer != null && this.mc.theWorld != null && event.getPhase() == RenderTickEvent.Phase.PRE) {
+         KeyBinding.setKeyBindState(this.mc.gameSettings.keyBindSprint.getKeyCode(), true);
+      }
+   }
 }

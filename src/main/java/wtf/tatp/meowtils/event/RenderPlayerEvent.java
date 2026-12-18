@@ -5,62 +5,60 @@ import net.minecraft.client.renderer.entity.RenderPlayer;
 import wtf.tatp.meowtils.event.api.Event;
 
 public class RenderPlayerEvent extends Event {
-    private final RenderPlayer renderer;
-    private final AbstractClientPlayer player;
-    private final double x;
-    private final double y;
-    private final double z;
-    private final float yaw;
-    private final float partialTicks;
-    private final RenderPlayerEvent.Stage stage;
+   private final RenderPlayer renderer;
+   private final AbstractClientPlayer player;
+   private final double x;
+   private final double y;
+   private final double z;
+   private final float yaw;
+   private final float partialTicks;
+   private final RenderPlayerEvent.Stage stage;
 
-    public RenderPlayerEvent(
-        RenderPlayer renderer, AbstractClientPlayer player, double x, double y, double z, float yaw, float partialTicks, RenderPlayerEvent.Stage stage
-    ) {
-        this.renderer = renderer;
-        this.player = player;
-        this.x = x;
-        this.y = y;
-        this.z = z;
-        this.yaw = yaw;
-        this.partialTicks = partialTicks;
-        this.stage = stage;
-    }
+   public RenderPlayerEvent(RenderPlayer renderer, AbstractClientPlayer player, double x, double y, double z, float yaw, float partialTicks, RenderPlayerEvent.Stage stage) {
+      this.renderer = renderer;
+      this.player = player;
+      this.x = x;
+      this.y = y;
+      this.z = z;
+      this.yaw = yaw;
+      this.partialTicks = partialTicks;
+      this.stage = stage;
+   }
 
-    public RenderPlayer getRenderer() {
-        return this.renderer;
-    }
+   public RenderPlayer getRenderer() {
+      return this.renderer;
+   }
 
-    public AbstractClientPlayer getPlayer() {
-        return this.player;
-    }
+   public AbstractClientPlayer getPlayer() {
+      return this.player;
+   }
 
-    public double getX() {
-        return this.x;
-    }
+   public double getX() {
+      return this.x;
+   }
 
-    public double getY() {
-        return this.y;
-    }
+   public double getY() {
+      return this.y;
+   }
 
-    public double getZ() {
-        return this.z;
-    }
+   public double getZ() {
+      return this.z;
+   }
 
-    public float getYaw() {
-        return this.yaw;
-    }
+   public float getYaw() {
+      return this.yaw;
+   }
 
-    public float getPartialTicks() {
-        return this.partialTicks;
-    }
+   public float getPartialTicks() {
+      return this.partialTicks;
+   }
 
-    public RenderPlayerEvent.Stage getStage() {
-        return this.stage;
-    }
+   public RenderPlayerEvent.Stage getStage() {
+      return this.stage;
+   }
 
-    public static enum Stage {
-        PRE,
-        POST;
-    }
+   public static enum Stage {
+      PRE,
+      POST;
+   }
 }

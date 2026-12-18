@@ -11,55 +11,51 @@ import wtf.tatp.meowtils.gui.values.ToggleValue;
 import wtf.tatp.meowtils.manager.session.Server;
 
 public class AutoWho extends Module {
-    @Config
-    public boolean enabled = false;
-    @Config
-    public int key = 0;
-    @Config
-    public boolean hide = false;
-    private static int ticksRemaining = -1;
+   @Config
+   public boolean enabled = false;
+   @Config
+   public int key = 0;
+   @Config
+   public boolean hide = false;
+   private static int ticksRemaining = -1;
 
-    public AutoWho() {
-        super("AutoWho", Module.Category.Hypixel);
-        this.tag(Module.ModuleTag.LEGIT);
-        this.tooltip("Automatically runs /who after a game started. May be required by some modules.");
-        this.addToggle(new ToggleValue("Hide message", "hide", this));
-    }
+   public AutoWho() {
+      super("AutoWho", Module.Category.Hypixel);
+      this.tag(Module.ModuleTag.LEGIT);
+      this.tooltip("Automatically runs /who after a game started. May be required by some modules.");
+      this.addToggle(new ToggleValue("Hide message", "hide", this));
+   }
 
-    @EventTarget
-    public void onChatReceived(ChatReceivedEvent event) {
-        if (event.getType() == 0) {
-            String message = event.getComponent().getUnformattedText();
-            if (!Server.HYPIXEL.isNotActive()) {
-                if (message.equals("The game starts in 1 second!")) {
-                    ticksRemaining = 60;
-                }
+   @EventTarget(
+      priority = EventPriority.LOWEST
+   )
+   public void onChatReceived(ChatReceivedEvent event) {
+      if (event.getType() == 0) {
+         String message = event.getComponent().getUnformattedText();
+         if (!Server.HYPIXEL.isNotActive()) {
+            if (message.equals("The game starts in 1 second!")) {
+               ticksRemaining = 60;
             }
-        }
-    }
 
-    @EventTarget(
-        priority = EventPriority.LOWEST
-    )
-    public void hideAutoWhoMessage(ChatReceivedEvent event) {
-        if (event.getType() == 0) {
-            String message = event.getComponent().getUnformattedText();
             if ((message.contains("ONLINE:") || message.startsWith("Team #") || message.startsWith("Mode:")) && this.hide) {
-                event.setCancelled(true);
+               event.setCancelled(true);
             }
-        }
-    }
 
-    @EventTarget
-    public void onClientTick(ClientTickEvent event) {
-        if (this.mc.thePlayer != null && this.mc.theWorld != null && event.getPhase() == ClientTickEvent.Phase.POST) {
-            if (ticksRemaining > 0) {
-                ticksRemaining--;
-                if (ticksRemaining == 0) {
-                    Meowtils.sendCleanMessage("/who");
-                    ticksRemaining = -1;
-                }
+         }
+      }
+   }
+
+   @EventTarget
+   public void onClientTick(ClientTickEvent event) {
+      if (this.mc.thePlayer != null && this.mc.theWorld != null && event.getPhase() == ClientTickEvent.Phase.POST) {
+         if (ticksRemaining > 0) {
+            --ticksRemaining;
+            if (ticksRemaining == 0) {
+               Meowtils.sendCleanMessage("/who");
+               ticksRemaining = -1;
             }
-        }
-    }
+         }
+
+      }
+   }
 }

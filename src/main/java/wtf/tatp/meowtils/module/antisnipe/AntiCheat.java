@@ -1,6 +1,7 @@
 package wtf.tatp.meowtils.module.antisnipe;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.entity.player.EntityPlayer;
@@ -21,7 +22,7 @@ import wtf.tatp.meowtils.gui.values.ToggleValue;
 import wtf.tatp.meowtils.manager.NotificationManager;
 import wtf.tatp.meowtils.manager.session.Server;
 import wtf.tatp.meowtils.module.hypixel.PartyNotifier;
-import wtf.tatp.meowtils.module.meowtils.Notifications;
+import wtf.tatp.meowtils.module.meowtils.Settings;
 import wtf.tatp.meowtils.util.ColorUtil;
 import wtf.tatp.meowtils.util.NameUtil;
 import wtf.tatp.meowtils.util.Prefix;
@@ -30,161 +31,143 @@ import wtf.tatp.meowtils.util.Util;
 import wtf.tatp.meowtils.util.anticheat.AntiCheatData;
 
 public class AntiCheat extends Module {
-    @Config
-    public boolean enabled = false;
-    @Config
-    public int key = 0;
-    @Config
-    public int violationLevel = 0;
-    @Config
-    public boolean flagSound = true;
-    @Config
-    public boolean wdrButton = true;
-    @Config
-    public boolean autoBlock = true;
-    @Config
-    public boolean noSlow = true;
-    @Config
-    public boolean killaura = true;
-    @Config
-    public boolean legitScaffold = true;
-    @Config
-    public String componentColor = "RED";
-    @Config
-    public String buttonColor = "AQUA";
-    @Config
-    public String bracketColor = "GRAY";
-    private static final Map<UUID, AntiCheatData> ANTICHEAT_DATA = new HashMap<>();
-    private static final Map<String, Map<String, Integer>> VIOLATION_LEVELS = new HashMap<>();
+   @Config
+   public boolean enabled = false;
+   @Config
+   public int key = 0;
+   @Config
+   public int violationLevel = 0;
+   @Config
+   public boolean flagSound = true;
+   @Config
+   public boolean wdrButton = true;
+   @Config
+   public boolean autoBlock = true;
+   @Config
+   public boolean noSlow = true;
+   @Config
+   public boolean killaura = true;
+   @Config
+   public boolean legitScaffold = true;
+   @Config
+   public String componentColor = "RED";
+   @Config
+   public String buttonColor = "AQUA";
+   @Config
+   public String bracketColor = "GRAY";
+   private static final Map<UUID, AntiCheatData> ANTICHEAT_DATA = new HashMap();
+   private static final Map<String, Map<String, Integer>> VIOLATION_LEVELS = new HashMap();
 
-    public AntiCheat() {
-        super("AntiCheat", Module.Category.Antisnipe);
-        this.tag(Module.ModuleTag.LEGIT);
-        this.tooltip("Detects suspicious behaviour of players around you. May not be 100% accurate.\n§d/anticheat §f- Set anticheat message colors");
-        this.addSlider(new SliderValue("Violation level", 0.0, 10.0, 1.0, null, "violationLevel", this, int.class));
-        this.addToggle(new ToggleValue("Flag sound", "flagSound", this));
-        this.addToggle(new ToggleValue("WDR Button", "wdrButton", this));
-        this.addCheck(new CheckValue("AutoBlock", "autoBlock", this));
-        this.addCheck(new CheckValue("NoSlow", "noSlow", this));
-        this.addCheck(new CheckValue("Killaura", "killaura", this));
-        this.addCheck(new CheckValue("Legit Scaffold", "legitScaffold", this));
-    }
+   public AntiCheat() {
+      super("AntiCheat", Module.Category.Antisnipe);
+      this.tag(Module.ModuleTag.LEGIT);
+      this.tooltip("Detects suspicious behaviour of players around you. May not be 100% accurate.\n§d/anticheat §f- Set anticheat message colors");
+      this.addSlider(new SliderValue("Violation level", 0.0D, 10.0D, 1.0D, (String)null, "violationLevel", this, Integer.TYPE));
+      this.addToggle(new ToggleValue("Flag sound", "flagSound", this));
+      this.addToggle(new ToggleValue("WDR Button", "wdrButton", this));
+      this.addCheck(new CheckValue("AutoBlock", "autoBlock", this));
+      this.addCheck(new CheckValue("NoSlow", "noSlow", this));
+      this.addCheck(new CheckValue("Killaura", "killaura", this));
+      this.addCheck(new CheckValue("Legit Scaffold", "legitScaffold", this));
+   }
 
-    @EventTarget
-    public void onClientTick(ClientTickEvent event) {
-        if (this.mc.thePlayer != null && this.mc.theWorld != null && event.getPhase() == ClientTickEvent.Phase.POST) {
-            AutoBlacklist a = Module.get(AutoBlacklist.class);
+   @EventTarget
+   public void onClientTick(ClientTickEvent event) {
+      if (this.mc.thePlayer != null && this.mc.theWorld != null && event.getPhase() == ClientTickEvent.Phase.POST) {
+         AutoBlacklist a = (AutoBlacklist)Module.get(AutoBlacklist.class);
+         Iterator var3 = this.mc.theWorld.playerEntities.iterator();
 
-            for (EntityPlayer player : this.mc.theWorld.playerEntities) {
-                if (player != this.mc.thePlayer
-                    && player.getName() != null
-                    && !TeamUtil.isTeam(player)
-                    && !TeamUtil.ignoreFriends(player.getUniqueID().toString())
-                    && !TeamUtil.ignoreFriends(player.getName())) {
-                    AntiCheatData data = ANTICHEAT_DATA.computeIfAbsent(player.getUniqueID(), k -> new AntiCheatData());
-                    data.anticheatCheck(player);
-                    String playerName = player.getName();
-                    if (data.failedAutoBlock() && this.incrementViolation(playerName, "AutoBlock")) {
-                        this.sendFlagMessage(playerName, "AutoBlock");
-                        data.autoBlockCheck.reset();
-                        blacklist(playerName, "autoblock", a.flagAutoblock);
-                    }
+         while(var3.hasNext()) {
+            EntityPlayer player = (EntityPlayer)var3.next();
+            if (player != this.mc.thePlayer && player.getName() != null && !TeamUtil.isTeam(player) && !TeamUtil.ignoreFriends(player.getUniqueID().toString()) && !TeamUtil.ignoreFriends(player.getName())) {
+               AntiCheatData data = (AntiCheatData)ANTICHEAT_DATA.computeIfAbsent(player.getUniqueID(), (k) -> {
+                  return new AntiCheatData();
+               });
+               data.anticheatCheck(player);
+               String playerName = player.getName();
+               if (data.failedAutoBlock() && this.incrementViolation(playerName, "AutoBlock")) {
+                  this.sendFlagMessage(playerName, "AutoBlock");
+                  data.autoBlockCheck.reset();
+                  blacklist(playerName, "autoblock", a.flagAutoblock);
+               }
 
-                    if (data.failedNoSlow() && this.incrementViolation(playerName, "NoSlow")) {
-                        this.sendFlagMessage(playerName, "NoSlow");
-                        data.noSlowCheck.reset();
-                        blacklist(playerName, "noslow", a.flagNoslow);
-                    }
+               if (data.failedNoSlow() && this.incrementViolation(playerName, "NoSlow")) {
+                  this.sendFlagMessage(playerName, "NoSlow");
+                  data.noSlowCheck.reset();
+                  blacklist(playerName, "noslow", a.flagNoslow);
+               }
 
-                    if (data.failedLegitScaffold() && this.incrementViolation(playerName, "Legit Scaffold")) {
-                        this.sendFlagMessage(playerName, "Legit Scaffold");
-                        data.legitScaffoldCheck.reset(player.getUniqueID());
-                        blacklist(playerName, "legit scaffold", a.flagLegitScaffold);
-                    }
+               if (data.failedLegitScaffold() && this.incrementViolation(playerName, "Legit Scaffold")) {
+                  this.sendFlagMessage(playerName, "Legit Scaffold");
+                  data.legitScaffoldCheck.reset(player.getUniqueID());
+                  blacklist(playerName, "legit scaffold", a.flagLegitScaffold);
+               }
 
-                    if (data.failedKillauraB() && this.incrementViolation(playerName, "KillAura")) {
-                        this.sendFlagMessage(playerName, "Killaura");
-                        data.killauraCheck.reset();
-                        blacklist(playerName, "killaura", a.flagKillaura);
-                    }
-                }
+               if (data.failedKillauraB() && this.incrementViolation(playerName, "KillAura")) {
+                  this.sendFlagMessage(playerName, "Killaura");
+                  data.killauraCheck.reset();
+                  blacklist(playerName, "killaura", a.flagKillaura);
+               }
             }
-        }
-    }
+         }
 
-    private boolean incrementViolation(String playerName, String checkType) {
-        Map<String, Integer> playerViolations = VIOLATION_LEVELS.computeIfAbsent(playerName, k -> new HashMap<>());
-        int newLevel = playerViolations.getOrDefault(checkType, 0) + 1;
-        playerViolations.put(checkType, newLevel);
-        if (newLevel >= this.violationLevel) {
-            playerViolations.put(checkType, 0);
-            return true;
-        } else {
-            return false;
-        }
-    }
+      }
+   }
 
-    private static void blacklist(String playerName, String reason, boolean shouldBlacklist) {
-        AutoBlacklist a = Module.get(AutoBlacklist.class);
-        if (a.enabled) {
-            if (a.forFlags) {
-                if (shouldBlacklist) {
-                    if (!Server.HYPIXEL_REPLAY.isActive()) {
-                        AutoBlacklist.blacklistPlayer(playerName, reason);
-                    }
-                }
+   private boolean incrementViolation(String playerName, String checkType) {
+      Map<String, Integer> playerViolations = (Map)VIOLATION_LEVELS.computeIfAbsent(playerName, (k) -> {
+         return new HashMap();
+      });
+      int newLevel = (Integer)playerViolations.getOrDefault(checkType, 0) + 1;
+      playerViolations.put(checkType, newLevel);
+      if (newLevel >= this.violationLevel) {
+         playerViolations.put(checkType, 0);
+         return true;
+      } else {
+         return false;
+      }
+   }
+
+   private static void blacklist(String playerName, String reason, boolean shouldBlacklist) {
+      AutoBlacklist a = (AutoBlacklist)Module.get(AutoBlacklist.class);
+      if (a.enabled) {
+         if (a.forFlags) {
+            if (shouldBlacklist) {
+               if (!Server.HYPIXEL_REPLAY.isActive()) {
+                  AutoBlacklist.blacklistPlayer(playerName, reason);
+               }
             }
-        }
-    }
+         }
+      }
+   }
 
-    private void sendFlagMessage(String playerName, String checkType) {
-        String msg = NameUtil.getTabDisplayName(playerName)
-            + EnumChatFormatting.GRAY
-            + " failed "
-            + ColorUtil.getColorFromString(this.componentColor)
-            + checkType;
-        if (Notifications.getMode() != Notifications.Mode.NOTIFICATION) {
-            if (this.wdrButton) {
-                ChatComponentText message = new ChatComponentText(Prefix.getPrefix() + msg + " ");
-                ChatComponentText wdrButton = new ChatComponentText(
-                    ColorUtil.getColorFromString(this.bracketColor)
-                        + "["
-                        + ColorUtil.getColorFromString(this.buttonColor)
-                        + "WDR"
-                        + ColorUtil.getColorFromString(this.bracketColor)
-                        + "]"
-                );
-                wdrButton.setChatStyle(
-                    new ChatStyle()
-                        .setChatClickEvent(new ClickEvent(Action.RUN_COMMAND, "/wdr " + playerName))
-                        .setChatHoverEvent(
-                            new HoverEvent(
-                                net.minecraft.event.HoverEvent.Action.SHOW_TEXT,
-                                new ChatComponentText(EnumChatFormatting.DARK_AQUA + "Click to report this player.")
-                            )
-                        )
-                );
-                message.appendSibling(wdrButton);
-                this.mc.thePlayer.addChatMessage(message);
-            } else {
-                Meowtils.addMessage(msg);
-            }
-        }
+   private void sendFlagMessage(String playerName, String checkType) {
+      String msg = NameUtil.getTabDisplayName(playerName) + EnumChatFormatting.GRAY + " failed " + ColorUtil.getColorFromString(this.componentColor) + checkType;
+      if (Settings.getMode() != Settings.NotificationPreference.NOTIFICATION) {
+         if (this.wdrButton) {
+            ChatComponentText message = new ChatComponentText(Prefix.getPrefix() + msg + " ");
+            ChatComponentText wdrButton = new ChatComponentText(ColorUtil.getColorFromString(this.bracketColor) + "[" + ColorUtil.getColorFromString(this.buttonColor) + "WDR" + ColorUtil.getColorFromString(this.bracketColor) + "]");
+            wdrButton.setChatStyle((new ChatStyle()).setChatClickEvent(new ClickEvent(Action.RUN_COMMAND, "/wdr " + playerName)).setChatHoverEvent(new HoverEvent(net.minecraft.event.HoverEvent.Action.SHOW_TEXT, new ChatComponentText(EnumChatFormatting.DARK_AQUA + "Click to report this player."))));
+            message.appendSibling(wdrButton);
+            this.mc.thePlayer.addChatMessage(message);
+         } else {
+            Meowtils.addMessage(msg);
+         }
+      }
 
-        if (Notifications.getMode() != Notifications.Mode.CHAT) {
-            NotificationManager.show("AntiCheat", msg, NotificationManager.Type.WARNING, 1500L);
-        }
+      if (Settings.getMode() != Settings.NotificationPreference.CHAT) {
+         NotificationManager.show("AntiCheat", msg, NotificationManager.Type.WARNING, 1500L);
+      }
 
-        if (this.flagSound) {
-            Util.playSound(Util.Sound.PING, 100);
-        }
+      if (this.flagSound) {
+         Util.playSound(Util.Sound.PING, 100);
+      }
 
-        PartyNotifier.antiCheat(playerName, checkType);
-    }
+      PartyNotifier.antiCheat(playerName, checkType);
+   }
 
-    @Override
-    public void onReset() {
-        ANTICHEAT_DATA.clear();
-        VIOLATION_LEVELS.clear();
-    }
+   public void onReset() {
+      ANTICHEAT_DATA.clear();
+      VIOLATION_LEVELS.clear();
+   }
 }

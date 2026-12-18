@@ -1,6 +1,6 @@
 package wtf.tatp.meowtils.command.meowtils;
 
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.command.CommandException;
 import net.minecraft.util.EnumChatFormatting;
@@ -9,29 +9,23 @@ import wtf.tatp.meowtils.handler.command.ClientCommand;
 import wtf.tatp.meowtils.util.ColorUtil;
 
 public class FakeMessageCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "fakemessage";
-    }
+   public String getName() {
+      return "fakemessage";
+   }
 
-    @Override
-    public List<String> getAliases() {
-        return Arrays.asList("fakemsg");
-    }
+   public List<String> getAliases() {
+      return Collections.singletonList("fakemsg");
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        if (args.length < 1) {
-            Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /fakemessage <msg>");
-        } else {
-            String message = String.join(" ", args);
-            message = ColorUtil.convertFormatting(message);
-            Meowtils.addCleanMessage(message);
-        }
-    }
+   public void process(String[] args) throws CommandException {
+      if (args.length < 1) {
+         Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /fakemessage <msg>");
+      } else {
+         Meowtils.addCleanMessage(ColorUtil.convertFormatting(String.join(" ", args)));
+      }
+   }
 
-    @Override
-    public boolean tabCompleteNames() {
-        return true;
-    }
+   public boolean tabCompleteNames() {
+      return true;
+   }
 }

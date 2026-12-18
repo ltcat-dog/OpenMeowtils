@@ -1,224 +1,197 @@
 package wtf.tatp.meowtils.gui.component.subcomponents;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ChatAllowedCharacters;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
-import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.gui.GuiUtil;
 import wtf.tatp.meowtils.gui.component.Component;
 import wtf.tatp.meowtils.gui.component.ModuleComponent;
 import wtf.tatp.meowtils.gui.values.TextValue;
 import wtf.tatp.meowtils.manager.TextureManager;
+import wtf.tatp.meowtils.util.ColorUtil;
 
 public class TextComponent extends Component {
-    private static final ResourceLocation TEXT_PART = TextureManager.get("textures/gui/text_part.png");
-    private static final ResourceLocation TEXT_PART_OVERLAY = TextureManager.get("textures/gui/text_part_overlay.png");
-    private static final ResourceLocation TEXT_PART_HOVER = TextureManager.get("textures/gui/text_part_hover.png");
-    private static final int MAX_LENGTH = 256;
-    public final TextValue option;
-    public final ModuleComponent component;
-    public int offset;
-    private final String description;
-    private final String prefix;
-    private int x;
-    private int y;
-    private boolean hovered;
-    private boolean focused;
-    private static TextComponent focusedPart = null;
+   private static final ResourceLocation TEXT_PART = TextureManager.get("textures/gui/text_part.png");
+   private static final ResourceLocation TEXT_PART_OVERLAY = TextureManager.get("textures/gui/text_part_overlay.png");
+   private static final ResourceLocation TEXT_PART_HOVER = TextureManager.get("textures/gui/text_part_hover.png");
+   private static final long BLINK_TIME = 400L;
+   private static final int MAX_TEXT_LENGTH = 256;
+   private static final int BOX_WIDTH = 80;
+   private static final int TEXT_X = 5;
+   private static final int TEXT_Y = 8;
+   private static final float TEXT_SCALE = 5.0F;
+   private static final int PLACEHOLDER_COLOR;
+   private static final int VALUE_COLOR;
+   public final TextValue textValue;
+   public final ModuleComponent moduleComponent;
+   public int offset;
+   private final String description;
+   private final String prefix;
+   private boolean hovered;
+   private boolean focused;
+   private static TextComponent focusedPart;
 
-    public static boolean isTyping() {
-        return focusedPart != null && focusedPart.focused;
-    }
+   public static boolean isTyping() {
+      return focusedPart != null && focusedPart.focused;
+   }
 
-    public TextComponent(TextValue option, ModuleComponent moduleComponent, int offset, String prefix) {
-        this.option = option;
-        this.component = moduleComponent;
-        this.offset = offset;
-        this.description = option.getDescription();
-        this.prefix = prefix == null ? "" : prefix;
-        this.x = this.component.parent.getX();
-        this.y = this.component.parent.getY() + offset;
-    }
+   public TextComponent(TextValue textValue, ModuleComponent moduleComponent, int offset, String prefix) {
+      this.textValue = textValue;
+      this.moduleComponent = moduleComponent;
+      this.offset = offset;
+      this.description = textValue.getDescription();
+      this.prefix = prefix == null ? "" : prefix;
+   }
 
-    @Override
-    public void render() {
-        Minecraft mc = Minecraft.getMinecraft();
-        int x = this.component.parent.getX() - 1;
-        int y = this.component.parent.getY() + 4 + this.offset;
-        float r = GuiUtil.getRed();
-        float g = GuiUtil.getGreen();
-        float b = GuiUtil.getBlue();
-        String raw = this.option.get();
-        boolean showPlaceholder = (raw == null || raw.isEmpty()) && !this.focused;
-        String shown = showPlaceholder ? this.description : (raw == null ? "" : raw);
-        int valueColor = showPlaceholder ? -7829368 : -1;
-        int textX = x + 5;
-        int textY = y + 8;
-        mc.getTextureManager().bindTexture(GuiUtil.getComponentBackground(this.component, this));
-        GlStateManager.enableAlpha();
-        GlStateManager.enableBlend();
-        Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0F, 0.0F, 90, 20, 90.0F, 20.0F);
-        mc.getTextureManager().bindTexture(TEXT_PART);
-        Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0F, 0.0F, 90, 20, 90.0F, 20.0F);
-        mc.getTextureManager().bindTexture(TEXT_PART_OVERLAY);
-        GlStateManager.color(r, g, b);
-        Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0F, 0.0F, 90, 20, 90.0F, 20.0F);
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        if (this.hovered) {
-            mc.getTextureManager().bindTexture(TEXT_PART_HOVER);
-            Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0F, 0.0F, 90, 20, 90.0F, 20.0F);
-        }
+   public void render() {
+      int x = GuiUtil.backgroundX(this.moduleComponent);
+      int y = GuiUtil.backgroundY(this.moduleComponent, this.offset);
+      String raw = this.textValue.get();
+      boolean showPlaceholder = (raw == null || raw.isEmpty()) && !this.focused;
+      String shown = showPlaceholder ? this.description : (raw == null ? "" : raw);
+      int valueColor = showPlaceholder ? PLACEHOLDER_COLOR : VALUE_COLOR;
+      int textX = x + 5;
+      int textY = y + 8;
+      GuiUtil.drawComponentBackground(this.moduleComponent, this, this.offset);
+      GuiUtil.drawAsset(TEXT_PART, (float)x, (float)y);
+      GlStateManager.color(GuiUtil.getRed(), GuiUtil.getGreen(), GuiUtil.getBlue(), 1.0F);
+      GuiUtil.drawAsset(TEXT_PART_OVERLAY, (float)x, (float)y);
+      GuiUtil.resetColor();
+      if (this.hovered) {
+         GuiUtil.drawAsset(TEXT_PART_HOVER, (float)x, (float)y);
+      }
 
-        GlStateManager.disableAlpha();
-        GlStateManager.disableBlend();
-        int prefixWidth = 0;
-        if (this.prefix != null && !this.prefix.isEmpty()) {
-            Meowtils.fontRenderer.drawStringWithShadow(this.prefix + ":", textX, textY, -1, 5.0F);
-            prefixWidth = (int)Meowtils.fontRenderer.getStringWidth(this.prefix + ":", 5.0F);
-        }
+      int prefixWidth = 0;
+      if (!this.prefix.isEmpty()) {
+         GuiUtil.drawStringWithShadow(this.prefix + ":", (float)textX, (float)textY, -1, 5.0F);
+         prefixWidth = (int)GuiUtil.getStringWidth(this.prefix + ":", 5.0F);
+      }
 
-        int inputTextX = textX + prefixWidth;
-        if (prefixWidth > 0) {
-            inputTextX += 2;
-        }
+      int inputTextX = textX + prefixWidth;
+      if (prefixWidth > 0) {
+         inputTextX += 2;
+      }
 
-        int boxRightX = x + 80;
-        int maxTextWidth = Math.max(0, boxRightX - inputTextX - 4);
-        String displayText = shown;
+      int boxRightX = x + 80;
+      int maxTextWidth = Math.max(0, boxRightX - inputTextX - 4);
 
-        while (Meowtils.fontRenderer.getStringWidth(displayText, 5.0F) > maxTextWidth && !displayText.isEmpty()) {
-            displayText = displayText.substring(1);
-        }
+      String displayText;
+      for(displayText = shown; GuiUtil.getStringWidth(displayText, 5.0F) > (float)maxTextWidth && !displayText.isEmpty(); displayText = displayText.substring(1)) {
+      }
 
-        Meowtils.fontRenderer.drawStringWithShadow(displayText, inputTextX, textY, valueColor, 5.0F);
-        if (this.focused) {
-            boolean blinkOn = System.currentTimeMillis() / 500L % 2L == 0L;
-            if (blinkOn) {
-                int shownWidth = (int)Meowtils.fontRenderer.getStringWidth(displayText, 5.0F);
-                int caretX = inputTextX + shownWidth + 1;
-                Meowtils.fontRenderer.drawString("I", caretX, textY, -3355444, 5.0F);
+      GuiUtil.drawStringWithShadow(displayText, (float)inputTextX, (float)textY, valueColor, 5.0F);
+      if (this.focused) {
+         boolean blinkOn = System.currentTimeMillis() / 400L % 2L == 0L;
+         if (blinkOn) {
+            int shownWidth = (int)GuiUtil.getStringWidth(displayText, 5.0F);
+            int currentX = inputTextX + shownWidth + 1;
+            GuiUtil.drawString("I", (float)currentX, (float)textY, VALUE_COLOR, 5.0F);
+         }
+      }
+
+      GuiUtil.resetColor();
+   }
+
+   public void setOff(int newOff) {
+      this.offset = newOff;
+   }
+
+   public void updateComponent(int mouseX, int mouseY) {
+      this.hovered = this.isMouseOnButton(mouseX, mouseY);
+   }
+
+   public boolean mouseClicked(int mouseX, int mouseY, int button) {
+      if (!this.moduleComponent.open) {
+         return false;
+      } else if (button == 0 && this.isMouseOnButton(mouseX, mouseY)) {
+         if (focusedPart != null && focusedPart != this) {
+            focusedPart.focused = false;
+         }
+
+         this.focused = true;
+         focusedPart = this;
+         return false;
+      } else {
+         if (this.focused && (button == 0 || button == 1 || button == 2)) {
+            this.focused = false;
+            if (focusedPart == this) {
+               focusedPart = null;
             }
-        }
+         }
 
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-    }
+         return false;
+      }
+   }
 
-    @Override
-    public void setOff(int newOff) {
-        this.offset = newOff;
-    }
+   public void keyTyped(char typedChar, int key) {
+      if (this.moduleComponent.open) {
+         if (this.focused) {
+            String current;
+            if (!GuiScreen.isKeyComboCtrlV(key)) {
+               if (key != 1 && key != 28) {
+                  if (key == 14) {
+                     current = this.textValue.get();
+                     if (current == null) {
+                        current = "";
+                     }
 
-    @Override
-    public void updateComponent(int mouseX, int mouseY) {
-        this.hovered = this.isMouseOnButton(mouseX, mouseY);
-        this.y = this.component.parent.getY() + this.offset;
-        this.x = this.component.parent.getX();
-    }
+                     if (!current.isEmpty()) {
+                        this.textValue.set(current.substring(0, current.length() - 1));
+                     }
 
-    @Override
-    public boolean mouseClicked(int mouseX, int mouseY, int button) {
-        if (!this.component.open) {
-            return false;
-        } else if (button == 0 && this.hovered) {
-            if (focusedPart != null && focusedPart != this) {
-                focusedPart.focused = false;
-            }
-
-            this.focused = true;
-            focusedPart = this;
-            return false;
-        } else {
-            if (button == 0 && this.focused) {
-                this.focused = false;
-                if (focusedPart == this) {
-                    focusedPart = null;
-                }
-            }
-
-            if (button == 1 && this.focused) {
-                this.focused = false;
-                if (focusedPart == this) {
-                    focusedPart = null;
-                }
-            }
-
-            if (button == 2 && this.focused) {
-                this.focused = false;
-                if (focusedPart == this) {
-                    focusedPart = null;
-                }
-            }
-
-            return false;
-        }
-    }
-
-    @Override
-    public void keyTyped(char typedChar, int key) {
-        if (this.component.open) {
-            if (this.focused) {
-                if (!GuiScreen.isKeyComboCtrlV(key)) {
-                    if (key == 1) {
-                        this.focused = false;
-                        if (focusedPart == this) {
-                            focusedPart = null;
-                        }
-                    } else if (key == 28) {
-                        this.focused = false;
-                        if (focusedPart == this) {
-                            focusedPart = null;
-                        }
-                    } else if (key == 14) {
-                        String cur = this.option.get();
-                        if (cur == null) {
-                            cur = "";
-                        }
-
-                        if (!cur.isEmpty()) {
-                            this.option.set(cur.substring(0, cur.length() - 1));
-                        }
-                    } else {
-                        if (ChatAllowedCharacters.isAllowedCharacter(typedChar)) {
-                            String curx = this.option.get();
-                            if (curx == null) {
-                                curx = "";
-                            }
-
-                            if (curx.length() < 256) {
-                                this.option.set(curx + typedChar);
-                            }
-                        }
-                    }
-                } else {
-                    String clipboard = GuiScreen.getClipboardString();
-                    if (clipboard != null && !clipboard.isEmpty()) {
-                        String current = this.option.get();
+                  } else {
+                     if (ChatAllowedCharacters.isAllowedCharacter(typedChar)) {
+                        current = this.textValue.get();
                         if (current == null) {
-                            current = "";
+                           current = "";
                         }
 
-                        StringBuilder sb = new StringBuilder(current);
-
-                        for (int i = 0; i < clipboard.length() && sb.length() < 256; i++) {
-                            char c = clipboard.charAt(i);
-                            if (ChatAllowedCharacters.isAllowedCharacter(c)) {
-                                sb.append(c);
-                            }
+                        if (current.length() < 256) {
+                           this.textValue.set(current + typedChar);
                         }
+                     }
 
-                        this.option.set(sb.toString());
-                    }
-                }
+                  }
+               } else {
+                  this.focused = false;
+                  if (focusedPart == this) {
+                     focusedPart = null;
+                  }
+
+               }
+            } else {
+               String clipboard = GuiScreen.getClipboardString();
+               if (clipboard != null && !clipboard.isEmpty()) {
+                  current = this.textValue.get();
+                  if (current == null) {
+                     current = "";
+                  }
+
+                  StringBuilder sb = new StringBuilder(current);
+
+                  for(int i = 0; i < clipboard.length() && sb.length() < 256; ++i) {
+                     char c = clipboard.charAt(i);
+                     if (ChatAllowedCharacters.isAllowedCharacter(c)) {
+                        sb.append(c);
+                     }
+                  }
+
+                  this.textValue.set(sb.toString());
+               }
             }
-        }
-    }
+         }
+      }
+   }
 
-    public boolean isMouseOnButton(int mouseX, int mouseY) {
-        int boxX = this.component.parent.getX() - 1;
-        int boxY = this.component.parent.getY() + 4 + this.offset;
-        return mouseX > boxX && mouseX < boxX + 80 && mouseY > boxY && mouseY < boxY + 14;
-    }
+   public boolean isMouseOnButton(int mouseX, int mouseY) {
+      return GuiUtil.isInside(mouseX, mouseY, (float)GuiUtil.backgroundX(this.moduleComponent), (float)GuiUtil.backgroundY(this.moduleComponent, this.offset), 80.0F, 12.0F);
+   }
+
+   static {
+      PLACEHOLDER_COLOR = ColorUtil.getRGBFromFormatting(EnumChatFormatting.GRAY);
+      VALUE_COLOR = ColorUtil.getRGBFromFormatting(EnumChatFormatting.WHITE);
+      focusedPart = null;
+   }
 }

@@ -1,7 +1,5 @@
 package wtf.tatp.meowtils.command.config.flagmessagecolor;
 
-import java.util.Arrays;
-import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.command.CommandException;
 import net.minecraft.event.ClickEvent;
@@ -14,65 +12,38 @@ import wtf.tatp.meowtils.handler.command.ClientCommand;
 import wtf.tatp.meowtils.util.Prefix;
 
 public class CustomFlagMessageCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "anticheatcolor";
-    }
+   public String getName() {
+      return "anticheatcolor";
+   }
 
-    @Override
-    public List<String> getAliases() {
-        return Arrays.asList("accolor", "acc", "flagcolor", "anticheat");
-    }
+   public void process(String[] args) throws CommandException {
+      if (args.length > 0) {
+         Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /anticheatcolor");
+      } else {
+         openColorSelector("Reason");
+         openColorSelector("WDR");
+         openColorSelector("Bracket");
+      }
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        if (args.length > 0) {
-            Meowtils.addMessage(EnumChatFormatting.RED + "Usage: /anticheatcolor");
-        } else {
-            this.openColorSelector("Reason");
-            this.openColorSelector("WDR");
-            this.openColorSelector("Bracket");
-        }
-    }
+   private static void openColorSelector(String targetLetter) {
+      Minecraft mc = Minecraft.getMinecraft();
+      String baseText = targetLetter.toUpperCase() + ": ";
+      ChatComponentText base = new ChatComponentText(Prefix.getPrefix() + EnumChatFormatting.WHITE + baseText);
+      EnumChatFormatting[] sortedColors = new EnumChatFormatting[]{EnumChatFormatting.BLACK, EnumChatFormatting.DARK_GRAY, EnumChatFormatting.GRAY, EnumChatFormatting.WHITE, EnumChatFormatting.DARK_RED, EnumChatFormatting.RED, EnumChatFormatting.GOLD, EnumChatFormatting.YELLOW, EnumChatFormatting.DARK_GREEN, EnumChatFormatting.GREEN, EnumChatFormatting.DARK_AQUA, EnumChatFormatting.AQUA, EnumChatFormatting.DARK_BLUE, EnumChatFormatting.BLUE, EnumChatFormatting.DARK_PURPLE, EnumChatFormatting.LIGHT_PURPLE};
+      EnumChatFormatting[] var5 = sortedColors;
+      int var6 = sortedColors.length;
 
-    private void openColorSelector(String targetLetter) {
-        Minecraft mc = Minecraft.getMinecraft();
-        String baseText = targetLetter.toUpperCase() + ": ";
-        ChatComponentText base = new ChatComponentText(Prefix.getPrefix() + EnumChatFormatting.WHITE + baseText);
-        EnumChatFormatting[] sortedColors = new EnumChatFormatting[]{
-            EnumChatFormatting.BLACK,
-            EnumChatFormatting.DARK_GRAY,
-            EnumChatFormatting.GRAY,
-            EnumChatFormatting.WHITE,
-            EnumChatFormatting.DARK_RED,
-            EnumChatFormatting.RED,
-            EnumChatFormatting.GOLD,
-            EnumChatFormatting.YELLOW,
-            EnumChatFormatting.DARK_GREEN,
-            EnumChatFormatting.GREEN,
-            EnumChatFormatting.DARK_AQUA,
-            EnumChatFormatting.AQUA,
-            EnumChatFormatting.DARK_BLUE,
-            EnumChatFormatting.BLUE,
-            EnumChatFormatting.DARK_PURPLE,
-            EnumChatFormatting.LIGHT_PURPLE
-        };
+      for(int var7 = 0; var7 < var6; ++var7) {
+         EnumChatFormatting color = var5[var7];
+         if (color.isColor()) {
+            ChatComponentText colorComponent = new ChatComponentText(color + "⬛");
+            colorComponent.getChatStyle().setChatClickEvent(new ClickEvent(Action.RUN_COMMAND, "/setflagmessagecolor " + targetLetter + " " + color.name()));
+            colorComponent.getChatStyle().setChatHoverEvent(new HoverEvent(net.minecraft.event.HoverEvent.Action.SHOW_TEXT, new ChatComponentText("Click to set " + targetLetter.toUpperCase() + " to " + color + color.name())));
+            base.appendSibling(colorComponent);
+         }
+      }
 
-        for (EnumChatFormatting color : sortedColors) {
-            if (color.isColor()) {
-                ChatComponentText colorComponent = new ChatComponentText(color + "⬛");
-                colorComponent.getChatStyle().setChatClickEvent(new ClickEvent(Action.RUN_COMMAND, "/setflagmessagecolor " + targetLetter + " " + color.name()));
-                colorComponent.getChatStyle()
-                    .setChatHoverEvent(
-                        new HoverEvent(
-                            net.minecraft.event.HoverEvent.Action.SHOW_TEXT,
-                            new ChatComponentText("Click to set " + targetLetter.toUpperCase() + " to " + color + color.name())
-                        )
-                    );
-                base.appendSibling(colorComponent);
-            }
-        }
-
-        mc.thePlayer.addChatMessage(base);
-    }
+      mc.thePlayer.addChatMessage(base);
+   }
 }

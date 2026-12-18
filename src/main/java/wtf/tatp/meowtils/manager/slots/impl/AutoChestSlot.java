@@ -8,14 +8,12 @@ import wtf.tatp.meowtils.module.advanced.AutoChest;
 import wtf.tatp.meowtils.util.ColorUtil;
 
 public class AutoChestSlot implements SlotProvider {
-    @Override
-    public boolean shouldRender(Slot slot) {
-        AutoChest a = Module.get(AutoChest.class);
-        return a.enabled && a.renderClicked && AutoChest.CLICKED_SLOTS.contains(slot.slotNumber);
-    }
+   public boolean shouldRender(Slot slot) {
+      AutoChest a = (AutoChest)Module.get(AutoChest.class);
+      return a.enabled && a.renderClicked && AutoChest.CLICKED_SLOTS.contains(slot.slotNumber);
+   }
 
-    @Override
-    public int getColor(Slot slot) {
-        return ColorUtil.getRGBFromFormatting(EnumChatFormatting.LIGHT_PURPLE);
-    }
+   public int getColor(Slot slot) {
+      return ColorUtil.getRGBFromFormatting(EnumChatFormatting.LIGHT_PURPLE);
+   }
 }

@@ -4,22 +4,22 @@
   <a href="README-en_US.md">English</a>
 </p>
 
-# Meowtils 2.0.1
+# Meowtils 2.1.0
 
-Minecraft 1.8.9 / Forge 11.15.1.2318 向けのクライアントユーティリティ Mod です。
+Minecraft 1.8.9（Vanilla / Forge 11.15.1.2318 / Fabric）向けのクライアントユーティリティ Mod です。
 
-**Base version:** `Meowtils-2.0.1`（リリース JAR: `Meowtils-2.0.1.jar` / SHA-256: `BD79ABF372BC251F6AE461F690E89968799F55C2AA7A2B6B99E56D5D4E672916`）
+**Base version:** `Meowtils-2.1.0`（リリース JAR: `Meowtils-2.1.0.jar` / SHA-256: `FB0B9867695C130813905642916C7EF6E69616B4ED29A00C93A61CEED549352D`）
 
-配布されている **Meowtils 2.0.1** の JAR を復元し、Gradle でビルドできるように整理した非公式ソースです。原作者とは関係ありません。
+配布されている **Meowtils 2.1.0** の JAR を復元し、Gradle でビルドできるように整理した非公式ソースです。原作者とは関係ありません。
 
-> `LICENSE` の条件を確認してください。完全なソースの公開・再配布には、原作者の許諾が必要な場合があります。
+> `src/main/resources/LICENSE.txt` の条件を確認してください。完全なソースの公開・再配布には、原作者の許諾が必要な場合があります。
 
 ## 変更点
 
-- 2.0.1 JAR のクラスとリソースを復元
-- SRG 名を MCP stable 22 に変換
-- Gradle 8.8 / Loom のビルド環境と Wrapper を追加
-- 逆コンパイル由来のコンパイルエラーを修正
+- 2.1.0 JAR のクラス・リソースおよび `MeowtilsAutoUpdate` を復元
+- Notch 難読化名（OBF）を MCP 名に変換してソースを復元し、ビルド時に `McpToObfRemapper` で OBF へ再マッピング
+- Gradle 8.8 ビルド環境（Java 8 ターゲット）と Wrapper を追加
+- 逆コンパイル由来のコンパイルエラーおよび JDK 8 互換性問題を修正
 
 問題や提案は [Issue](../../issues/new) で報告してください。
 
@@ -38,7 +38,8 @@ gradlew.bat build
 生成物:
 
 ```text
-build/libs/Meowtils-2.0.1.jar
+build/libs/OpenMeowtils-2.1.0.jar
+build/libs/OpenMeowtils-2.1.0-mcp.jar
 ```
 
 初回ビルド時は依存関係のダウンロードにネットワーク接続が必要です。
@@ -50,4 +51,4 @@ Issue や Pull Request を歓迎します。
 ## クレジット
 
 - Original: [femboytatp/meowtils](https://github.com/femboytatp/meowtils)
-- Embedded agent: [curxxed-mc/lunar-agent](https://github.com/curxxed-mc/lunar-agent)
+- Embedded agent: [curxxed-mc/mod-agent](https://github.com/curxxed-mc/mod-agent)

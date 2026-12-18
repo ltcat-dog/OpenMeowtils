@@ -7,14 +7,13 @@ import wtf.tatp.meowtils.module.hypixel.Denicker;
 import wtf.tatp.meowtils.util.PlayerUtil;
 
 public class NickIcon implements IconProvider {
-    @Override
-    public String getSuffix(GameProfile profile, boolean tablist, boolean nametag) {
-        if (!Module.get(Denicker.class).enabled) {
-            return "";
-        } else if (!Module.get(Denicker.class).icon) {
-            return "";
-        } else {
-            return PlayerUtil.isNicked(profile) ? Denicker.getIcon() : "";
-        }
-    }
+   public String getSuffix(GameProfile profile, boolean tablist, boolean nametag) {
+      if (!((Denicker)Module.get(Denicker.class)).enabled) {
+         return "";
+      } else if (!((Denicker)Module.get(Denicker.class)).icon) {
+         return "";
+      } else {
+         return PlayerUtil.isNicked(profile) ? Denicker.getIcon() : "";
+      }
+   }
 }

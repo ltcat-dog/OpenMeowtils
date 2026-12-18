@@ -7,18 +7,15 @@ import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
 
 public class ReplayCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "rp";
-    }
+   public String getName() {
+      return "rp";
+   }
 
-    @Override
-    public List<String> getAliases() {
-        return Arrays.asList("rpl");
-    }
+   public List<String> getAliases() {
+      return Arrays.asList("rpl");
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        Meowtils.sendCleanMessage("/replay");
-    }
+   public void process(String[] args) throws CommandException {
+      Meowtils.sendCleanMessage("/replay");
+   }
 }

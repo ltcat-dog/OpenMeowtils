@@ -5,13 +5,11 @@ import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
 
 public class TipAllCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "ta";
-    }
+   public String getName() {
+      return "ta";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        Meowtils.sendCleanMessage("/tip all");
-    }
+   public void process(String[] args) throws CommandException {
+      Meowtils.sendCleanMessage("/tip all");
+   }
 }

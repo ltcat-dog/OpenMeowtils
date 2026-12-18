@@ -14,46 +14,47 @@ import wtf.tatp.meowtils.manager.session.Bedwars;
 import wtf.tatp.meowtils.manager.session.Server;
 
 public class NoParticles extends Module {
-    @Config
-    public boolean enabled = false;
-    @Config
-    public int key = 0;
-    @Config
-    public boolean removeGlyph = true;
-    @Config
-    public boolean removeSponge = true;
-    @Config
-    public boolean removeBreak = false;
+   @Config
+   public boolean enabled = false;
+   @Config
+   public int key = 0;
+   @Config
+   public boolean removeGlyph = true;
+   @Config
+   public boolean removeSponge = true;
+   @Config
+   public boolean removeBreak = false;
 
-    public NoParticles() {
-        super("NoParticles", Module.Category.Utility);
-        this.tag(Module.ModuleTag.LEGIT);
-        this.tooltip("Removes certain particles for visibility and performance.");
-        this.addToggle(new ToggleValue("Remove bedwars glyph", "removeGlyph", this));
-        this.addToggle(new ToggleValue("Remove bedwars sponge", "removeSponge", this));
-        this.addToggle(new ToggleValue("Remove block break", "removeBreak", this));
-    }
+   public NoParticles() {
+      super("NoParticles", Module.Category.Utility);
+      this.tag(Module.ModuleTag.LEGIT);
+      this.tooltip("Removes certain particles for visibility and performance.");
+      this.addToggle(new ToggleValue("Remove bedwars glyph", "removeGlyph", this));
+      this.addToggle(new ToggleValue("Remove bedwars sponge", "removeSponge", this));
+      this.addToggle(new ToggleValue("Remove block break", "removeBreak", this));
+   }
 
-    @EventTarget
-    public void onPacketReceived(ReceivePacketEvent event) {
-        if (!Server.HYPIXEL.isNotActive() || !Server.UNIVERSAL.isNotActive()) {
-            if (!Bedwars.GAME.isNotActive()) {
-                if (event.getPacket() instanceof S2APacketParticles) {
-                    S2APacketParticles packet = (S2APacketParticles)event.getPacket();
-                    if (this.removeGlyph && packet.getParticleType() == EnumParticleTypes.REDSTONE) {
-                        event.setCancelled(true);
-                    }
+   @EventTarget
+   public void onPacketReceived(ReceivePacketEvent event) {
+      if (!Server.HYPIXEL.isNotActive() || !Server.UNIVERSAL.isNotActive()) {
+         if (!Bedwars.GAME.isNotActive()) {
+            if (event.getPacket() instanceof S2APacketParticles) {
+               S2APacketParticles packet = (S2APacketParticles)event.getPacket();
+               if (this.removeGlyph && packet.getParticleType() == EnumParticleTypes.REDSTONE) {
+                  event.setCancelled(true);
+               }
 
-                    if (this.removeSponge && packet.getParticleType() == EnumParticleTypes.CLOUD) {
-                        event.setCancelled(true);
-                    }
-                }
+               if (this.removeSponge && packet.getParticleType() == EnumParticleTypes.CLOUD) {
+                  event.setCancelled(true);
+               }
             }
-        }
-    }
 
-    public static boolean isRedstoneBlock(BlockPos pos) {
-        Minecraft mc = Minecraft.getMinecraft();
-        return mc.theWorld.getBlockState(pos).getBlock() == Blocks.redstone_block;
-    }
+         }
+      }
+   }
+
+   public static boolean isRedstoneBlock(BlockPos pos) {
+      Minecraft mc = Minecraft.getMinecraft();
+      return mc.theWorld.getBlockState(pos).getBlock() == Blocks.redstone_block;
+   }
 }

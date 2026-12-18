@@ -5,13 +5,11 @@ import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
 
 public class GuildOnlineCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "glo";
-    }
+   public String getName() {
+      return "glo";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        Meowtils.sendCleanMessage("/guild online");
-    }
+   public void process(String[] args) throws CommandException {
+      Meowtils.sendCleanMessage("/guild online");
+   }
 }

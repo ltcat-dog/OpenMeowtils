@@ -16,58 +16,61 @@ import wtf.tatp.meowtils.gui.Module;
 import wtf.tatp.meowtils.manager.NotificationManager;
 import wtf.tatp.meowtils.manager.session.Bedwars;
 import wtf.tatp.meowtils.manager.session.Duels;
-import wtf.tatp.meowtils.module.meowtils.Notifications;
+import wtf.tatp.meowtils.module.meowtils.Settings;
 
 public class AntiMisplace extends Module {
-    @Config
-    public boolean enabled = false;
-    @Config
-    public int key = 0;
+   @Config
+   public boolean enabled = false;
+   @Config
+   public int key = 0;
 
-    public AntiMisplace() {
-        super("AntiMisplace", Module.Category.Bedwars);
-        this.tag(Module.ModuleTag.LEGIT);
-        this.tooltip("Prevents placing obsidian if it isn't around a bed.");
-    }
+   public AntiMisplace() {
+      super("AntiMisplace", Module.Category.Bedwars);
+      this.tag(Module.ModuleTag.LEGIT);
+      this.tooltip("Prevents placing obsidian if it isn't around a bed.");
+   }
 
-    @EventTarget
-    public void onMouseInput(MouseInputEvent event) {
-        if (this.mc.thePlayer != null && this.mc.theWorld != null) {
-            if (this.mc.currentScreen == null) {
-                if (event.getAction() == MouseInputEvent.Action.RIGHT_CLICK) {
-                    if (this.mc.objectMouseOver != null && this.mc.objectMouseOver.typeOfHit == MovingObjectType.BLOCK) {
-                        if (!Bedwars.GAME.isNotActive() || !Duels.BEDWARS.isNotActive()) {
-                            if (this.mc.thePlayer.getCurrentEquippedItem() != null) {
-                                if (this.mc.thePlayer.getCurrentEquippedItem().getItem() == Item.getItemFromBlock(Blocks.obsidian)) {
-                                    if (!this.isAdjacentToBed(
-                                        this.mc.theWorld, this.mc.objectMouseOver.getBlockPos().offset(this.mc.objectMouseOver.sideHit)
-                                    )) {
-                                        event.setCancelled(true);
-                                        KeyBinding.setKeyBindState(this.mc.gameSettings.keyBindUseItem.getKeyCode(), false);
-                                        if (Notifications.getMode() != Notifications.Mode.NOTIFICATION) {
-                                            Meowtils.addMessage(EnumChatFormatting.RED + "Prevented you from placing obsidian!");
-                                        }
+   @EventTarget
+   public void onMouseInput(MouseInputEvent event) {
+      if (this.mc.thePlayer != null && this.mc.theWorld != null) {
+         if (this.mc.currentScreen == null) {
+            if (event.getAction() == MouseInputEvent.Action.RIGHT_CLICK) {
+               if (this.mc.objectMouseOver != null && this.mc.objectMouseOver.typeOfHit == MovingObjectType.BLOCK) {
+                  if (!Bedwars.GAME.isNotActive() || !Duels.BEDWARS.isNotActive()) {
+                     if (this.mc.thePlayer.getCurrentEquippedItem() != null) {
+                        if (this.mc.thePlayer.getCurrentEquippedItem().getItem() == Item.getItemFromBlock(Blocks.obsidian)) {
+                           if (!this.isAdjacentToBed(this.mc.theWorld, this.mc.objectMouseOver.getBlockPos().offset(this.mc.objectMouseOver.sideHit))) {
+                              event.setCancelled(true);
+                              KeyBinding.setKeyBindState(this.mc.gameSettings.keyBindUseItem.getKeyCode(), false);
+                              if (Settings.getMode() != Settings.NotificationPreference.NOTIFICATION) {
+                                 Meowtils.addMessage(EnumChatFormatting.RED + "Prevented you from placing obsidian!");
+                              }
 
-                                        if (Notifications.getMode() != Notifications.Mode.CHAT) {
-                                            NotificationManager.show("AntiMisplace", "Can't place here!", NotificationManager.Type.ALERT, 1500L);
-                                        }
-                                    }
-                                }
-                            }
+                              if (Settings.getMode() != Settings.NotificationPreference.CHAT) {
+                                 NotificationManager.show("AntiMisplace", "Can't place here!", NotificationManager.Type.ALERT, 1500L);
+                              }
+                           }
+
                         }
-                    }
-                }
+                     }
+                  }
+               }
             }
-        }
-    }
+         }
+      }
+   }
 
-    private boolean isAdjacentToBed(World world, BlockPos pos) {
-        for (EnumFacing facing : EnumFacing.values()) {
-            if (world.getBlockState(pos.offset(facing)).getBlock() == Blocks.bed) {
-                return true;
-            }
-        }
+   private boolean isAdjacentToBed(World world, BlockPos pos) {
+      EnumFacing[] var3 = EnumFacing.values();
+      int var4 = var3.length;
 
-        return false;
-    }
+      for(int var5 = 0; var5 < var4; ++var5) {
+         EnumFacing facing = var3[var5];
+         if (world.getBlockState(pos.offset(facing)).getBlock() == Blocks.bed) {
+            return true;
+         }
+      }
+
+      return false;
+   }
 }

@@ -5,13 +5,11 @@ import wtf.tatp.meowtils.Meowtils;
 import wtf.tatp.meowtils.handler.command.ClientCommand;
 
 public class GuildToggleCommand extends ClientCommand {
-    @Override
-    public String getName() {
-        return "gt";
-    }
+   public String getName() {
+      return "gt";
+   }
 
-    @Override
-    public void process(String[] args) throws CommandException {
-        Meowtils.sendCleanMessage("/guild toggle");
-    }
+   public void process(String[] args) throws CommandException {
+      Meowtils.sendCleanMessage("/guild toggle");
+   }
 }
